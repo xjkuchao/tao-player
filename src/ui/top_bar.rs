@@ -6,7 +6,7 @@ use iced::{Background, Border, Color, Element, Fill, Padding};
 const BAR_HEIGHT: f32 = 36.0;
 const BUTTON_SIZE: f32 = 36.0;
 
-pub fn view(title: &str) -> Element<'_, Message> {
+pub fn view(title: &str, fullscreen: bool) -> Element<'_, Message> {
     let title_text = text(title).size(13).color(TEXT_SECONDARY);
 
     let drag_area = mouse_area(
@@ -18,7 +18,9 @@ pub fn view(title: &str) -> Element<'_, Message> {
     .on_press(Message::DragWindow);
 
     let minimize = window_button("\u{2212}", TEXT_PRIMARY, Message::Minimize);
-    let maximize = window_button("\u{25A1}", TEXT_PRIMARY, Message::ToggleMaximize);
+    // 全屏时显示恢复图标, 窗口模式显示最大化图标
+    let maximize_icon = if fullscreen { "\u{29C9}" } else { "\u{25A1}" };
+    let maximize = window_button(maximize_icon, TEXT_PRIMARY, Message::ToggleMaximize);
     let close = window_button(
         "\u{00D7}",
         Color::from_rgb(1.0, 0.4, 0.4),

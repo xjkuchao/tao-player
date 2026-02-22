@@ -5,8 +5,8 @@ height = 800.0
 min_width = 480.0
 min_height = 480.0
 center = true
-x = 84.0
-y = 326.6666564941406
+x = 439.3333435058594
+y = 268.6666564941406
 maximized = false
 
 [logging]
@@ -47,19 +47,19 @@ font_size = 24
 color = "#ffffff"
 
 [shortcuts.bindings]
-always_on_top = "Ctrl+T"
 play_pause = "Space"
-seek_forward = "ArrowRight"
-seek_backward = "ArrowLeft"
-open_url = "Ctrl+U"
-volume_up = "ArrowUp"
-previous = "PageUp"
 open_file = "Ctrl+O"
-command_palette = "Ctrl+K"
-volume_down = "ArrowDown"
-next = "PageDown"
-settings = "Ctrl+,"
+volume_up = "ArrowUp"
 fullscreen = "Enter"
+seek_forward = "ArrowRight"
+open_url = "Ctrl+U"
+volume_down = "ArrowDown"
+seek_backward = "ArrowLeft"
+previous = "PageUp"
+next = "PageDown"
+always_on_top = "Ctrl+T"
+command_palette = "Ctrl+K"
+settings = "Ctrl+,"
 
 [advanced.decoder]
 video_decoder = "auto"

@@ -262,19 +262,23 @@ impl App {
             Message::Minimize => self.window_task(|id| window::minimize(id, true)),
             Message::ToggleMaximize => {
                 self.maximized = !self.maximized;
-                let maximized = self.maximized;
-                self.window_task(|id| window::maximize(id, maximized))
+                let mode = if self.maximized {
+                    window::Mode::Fullscreen
+                } else {
+                    window::Mode::Windowed
+                };
+                self.window_task(|id| window::set_mode(id, mode))
             }
             Message::CloseWindow => {
                 self.save_window_state();
                 self.window_task(window::close)
             }
-            Message::RestoreMaximized => self.window_task(|id| window::maximize(id, true)),
-            Message::DragWindow => self.window_task(window::drag),
-            Message::ToggleFullscreen | Message::ToggleAlwaysOnTop => {
-                // 将在后续阶段实现
-                Task::none()
+            Message::RestoreMaximized => {
+                self.window_task(|id| window::set_mode(id, window::Mode::Fullscreen))
             }
+            Message::DragWindow => self.window_task(window::drag),
+            Message::ToggleFullscreen => self.update(Message::ToggleMaximize),
+            Message::ToggleAlwaysOnTop => Task::none(),
 
             Message::TogglePlay => {
                 self.playing = !self.playing;
@@ -485,7 +489,18 @@ impl App {
             Message::TogglePlaylist => {
                 self.playlist_visible = !self.playlist_visible;
                 self.close_overlays();
-                Task::none()
+                let drawer_w = ui::playlist::DRAWER_WIDTH;
+                if self.maximized {
+                    return Task::none();
+                }
+                let cur_w = self.config.window.width as f32;
+                let cur_h = self.config.window.height as f32;
+                let new_w = if self.playlist_visible {
+                    cur_w + drawer_w
+                } else {
+                    (cur_w - drawer_w).max(self.config.window.min_width as f32)
+                };
+                self.window_task(|id| window::resize(id, Size::new(new_w, cur_h)))
             }
             Message::SelectPlaylistItem(index) => {
                 self.playlist_current = Some(index);
@@ -591,29 +606,26 @@ impl App {
     fn view(&self) -> Element<'_, Message> {
         let video = ui::video_area::view(&self.current_frame);
 
-        let main_content = if self.playlist_visible {
-            row![
-                container(video).width(Fill).height(Fill),
-                ui::playlist::view(&self.playlist_items, self.playlist_current),
-            ]
-            .width(Fill)
-            .height(Fill)
-            .into()
+        // 视频区 + 控制栏叠加(控制栏仅在视频区内居中)
+        let mut video_layers: Vec<Element<'_, Message>> =
+            vec![container(video).width(Fill).height(Fill).into()];
+
+        // 全屏时标题栏仅在鼠标靠近顶部时显示; 窗口模式跟随 controls_visible
+        let show_top_bar = if self.maximized {
+            self.controls_visible && self.cursor_position.y < 60.0
         } else {
-            container(video).width(Fill).height(Fill).into()
+            self.controls_visible
         };
 
-        let mut layers: Vec<Element<'_, Message>> = vec![main_content];
-
-        if self.controls_visible {
-            // 标题栏: 顶部
-            let top_layer = container(ui::top_bar::view(&self.config.window.title))
+        if show_top_bar {
+            let top_layer = container(ui::top_bar::view(&self.config.window.title, self.maximized))
                 .width(Fill)
                 .height(Fill)
                 .align_y(iced::Alignment::Start);
-            layers.push(top_layer.into());
+            video_layers.push(top_layer.into());
+        }
 
-            // 控制栏: 底部悬浮居中
+        if self.controls_visible {
             let bottom_layer = container(ui::bottom_bar::view(
                 self.playing,
                 self.current_time,
@@ -624,8 +636,26 @@ impl App {
             .width(Fill)
             .height(Fill)
             .align_y(iced::Alignment::End);
-            layers.push(bottom_layer.into());
+            video_layers.push(bottom_layer.into());
         }
+
+        let video_stack: Element<'_, Message> = stack(video_layers).width(Fill).height(Fill).into();
+
+        // 主布局: 视频区(含控制栏叠加) + 可选播放列表
+        let main_content: Element<'_, Message> = if self.playlist_visible {
+            row![
+                video_stack,
+                ui::playlist::view(&self.playlist_items, self.playlist_current)
+            ]
+            .width(Fill)
+            .height(Fill)
+            .into()
+        } else {
+            video_stack
+        };
+
+        // 全局覆盖层(右键菜单/命令面板/设置)
+        let mut layers: Vec<Element<'_, Message>> = vec![main_content];
 
         if self.context_menu_visible {
             layers.push(ui::context_menu::view(
@@ -697,6 +727,11 @@ impl App {
     fn save_window_state(&self) {
         let mut cfg = self.config.clone();
         cfg.window.maximized = self.maximized;
+        // 保存时去除播放列表占用的宽度, 记录纯视频窗口尺寸
+        if self.playlist_visible && !self.maximized {
+            cfg.window.width =
+                (cfg.window.width - ui::playlist::DRAWER_WIDTH as f64).max(cfg.window.min_width);
+        }
         let config_path = config::resolve_config_path();
         if let Err(err) = config::save_config(&config_path, &cfg) {
             tracing::error!("保存窗口状态失败: {err}");

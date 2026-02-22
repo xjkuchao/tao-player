@@ -3,7 +3,7 @@ use crate::app::Message;
 use iced::widget::{button, column, container, row, scrollable, space, text};
 use iced::{Background, Border, Color, Element, Fill, Padding};
 
-const DRAWER_WIDTH: f32 = 280.0;
+pub const DRAWER_WIDTH: f32 = 280.0;
 
 pub fn view(items: &[String], current_index: Option<usize>) -> Element<'_, Message> {
     let header = row![
