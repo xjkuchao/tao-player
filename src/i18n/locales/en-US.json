@@ -1,0 +1,63 @@
+{
+    "app": {
+        "name": "Tao Player"
+    },
+    "topBar": {
+        "noFile": "No file opened"
+    },
+    "controls": {
+        "playPause": "Play/Pause",
+        "previous": "Previous",
+        "next": "Next",
+        "fullscreen": "Fullscreen",
+        "settings": "Settings",
+        "alwaysOnTop": "Always on Top"
+    },
+    "playlist": {
+        "title": "Playlist",
+        "addFile": "Add File"
+    },
+    "commandPalette": {
+        "title": "Command Palette",
+        "placeholder": "Type a command...",
+        "noResults": "No matching commands found",
+        "openFile": "Open File",
+        "openUrl": "Open URL",
+        "playPause": "Play/Pause",
+        "fullscreen": "Fullscreen",
+        "speed": "Playback Speed",
+        "subtitle": "Toggle Subtitle",
+        "alwaysOnTop": "Always on Top",
+        "loopMode": "Loop Mode",
+        "playlist": "Playlist"
+    },
+    "contextMenu": {
+        "openFile": "Open File...",
+        "openUrl": "Open URL...",
+        "playPause": "Play/Pause",
+        "previous": "Previous",
+        "next": "Next",
+        "subtitle": "Subtitle",
+        "loadSubtitle": "Load Subtitle File...",
+        "noSubtitle": "No Subtitle",
+        "audioTrack": "Audio Track",
+        "defaultTrack": "Default Track",
+        "video": "Video",
+        "screenshot": "Screenshot",
+        "aspectRatio": "Aspect Ratio",
+        "aspectAuto": "Auto",
+        "speed": "Playback Speed",
+        "loopMode": "Loop Mode",
+        "loopSequential": "Sequential",
+        "loopSingle": "Repeat One",
+        "loopList": "Repeat All",
+        "loopShuffle": "Shuffle",
+        "fullscreen": "Fullscreen",
+        "alwaysOnTop": "Always on Top",
+        "settings": "Settings...",
+        "about": "About"
+    },
+    "shortcut": {
+        "space": "Space"
+    }
+}

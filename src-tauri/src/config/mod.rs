@@ -26,7 +26,7 @@ pub struct WindowConfig {
     pub min_height: f64,
     #[serde(default = "default_true")]
     pub center: bool,
-    #[serde(default = "default_true")]
+    #[serde(default)]
     pub decorations: bool,
 }
 
@@ -90,7 +90,7 @@ impl Default for WindowConfig {
             min_width: default_min_width(),
             min_height: default_min_height(),
             center: true,
-            decorations: true,
+            decorations: false,
         }
     }
 }

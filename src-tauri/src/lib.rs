@@ -48,6 +48,7 @@ pub fn run() {
                 window_config.min_width,
                 window_config.min_height,
             )))?;
+            win.set_decorations(window_config.decorations)?;
 
             tracing::info!(
                 "应用启动完成, 窗口: {}x{}",

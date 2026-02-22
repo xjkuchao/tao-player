@@ -12,17 +12,18 @@
 
 ## 关于
 
-Tao Player 是一款现代化的跨平台多媒体播放器, 对标 [PotPlayer](https://potplayer.daum.net/)。后端使用 Rust, 前端使用 React + TypeScript, 基于 [Tauri](https://v2.tauri.app/) 框架构建。
+Tao Player 是一款现代化的跨平台多媒体播放器, 以广泛的视频格式兼容性和高效播放性能为核心目标。后端使用 Rust, 前端使用 React + TypeScript, 基于 [Tauri](https://v2.tauri.app/) 框架构建。
 
-多媒体编解码引擎由 [Tao](../tao) 项目提供 -- 一个纯 Rust 编写的多媒体处理框架。Tao Player 专注于应用层: 播放控制、用户界面、窗口管理、配置系统与用户体验。
+多媒体编解码引擎由 [Tao](../tao) 项目提供 -- 一个纯 Rust 编写的多媒体处理框架, 编解码能力对标 FFmpeg。Tao Player 专注于应用层: 播放控制、用户界面、窗口管理、配置系统与用户体验。
 
 ## 设计目标
 
+- **格式兼容**: 编解码能力对标 FFmpeg/PotPlayer, 广泛支持主流与非主流媒体格式。
+- **高性能**: 利用 Rust 的零开销抽象与 Tauri 的轻量架构, 实现低资源占用与流畅播放。
 - **跨平台**: Windows、macOS、Linux 三平台一致体验。
-- **高性能**: 利用 Rust 的零开销抽象与 Tauri 的轻量架构。
-- **现代 UI**: 简洁、响应式界面, 支持暗色主题。
+- **现代 UI**: 沉浸式界面, 毛玻璃控制栏, 自动隐藏, 暗色主题, 参考 IINA 设计语言。
 - **可配置**: 基于 TOML 的窗口、日志、播放等配置管理。
-- **AI 驱动开发**: 与 Tao 项目一样, 本播放器由 AI 工具协作开发。
+- **国际化**: 内置中文/英文, 支持扩展更多语言。
 
 ## 技术栈
 
@@ -30,13 +31,19 @@ Tao Player 是一款现代化的跨平台多媒体播放器, 对标 [PotPlayer](
 | ---------- | ------------------------------------- |
 | 后端       | Rust + Tauri v2                       |
 | 前端       | React + TypeScript + Vite             |
-| 多媒体引擎 | [Tao](../tao) (纯 Rust)               |
+| 多媒体引擎 | [Tao](../tao) (纯 Rust)              |
+| 样式       | Tailwind CSS v4                       |
+| 状态管理   | Zustand                               |
+| 国际化     | react-i18next                         |
 | 包管理器   | bun                                   |
 | 配置格式   | TOML                                  |
 | 日志       | tracing (自定义双输出: 控制台 + 文件) |
 
 ## 功能特性
 
+- 沉浸式无边框播放界面, 浮动控制栏 + 毛玻璃效果
+- Command Palette (Ctrl+K) 快捷指令面板
+- 右侧滑入式播放列表抽屉
 - 窗口状态持久化(记住位置、大小、最大化状态)
 - 基于 TOML 的应用配置系统
 - 结构化日志, 支持按日期翻滚、历史压缩、过期清理
@@ -46,6 +53,7 @@ Tao Player 是一款现代化的跨平台多媒体播放器, 对标 [PotPlayer](
 
 ### 前置条件
 
+- [Python 3](https://python.org/) (构建脚本)
 - [Rust](https://rustup.rs/) (最新稳定版)
 - [bun](https://bun.sh/)
 - Linux: `libwebkit2gtk-4.1-dev`, `libgtk-3-dev` 及其他 [Tauri 依赖](https://v2.tauri.app/start/prerequisites/#linux)
@@ -57,7 +65,7 @@ Tao Player 是一款现代化的跨平台多媒体播放器, 对标 [PotPlayer](
 bun install
 
 # 构建并部署到 bin/
-bash scripts/build.sh
+python scripts/build.py
 
 # 运行
 cd bin && ./TaoPlayer
@@ -76,6 +84,10 @@ bun run tauri dev
 ```text
 tao-player/
 ├── src/                # 前端 (React + TypeScript)
+│   ├── components/     # UI 组件
+│   ├── stores/         # Zustand 状态管理
+│   ├── i18n/           # 国际化语言文件
+│   └── hooks/          # 自定义 hooks
 ├── src-tauri/          # 后端 (Rust + Tauri)
 │   └── src/
 │       ├── config/     # 配置模块
@@ -91,10 +103,10 @@ tao-player/
 
 ## 致谢与灵感
 
-- [PotPlayer](https://potplayer.daum.net/) -- UI/UX 参考
 - [Tao](../tao) -- 多媒体编解码引擎
 - [Tauri](https://v2.tauri.app/) -- 应用框架
 - [FFmpeg](https://ffmpeg.org/) -- 多媒体处理参考
+- [IINA](https://iina.io/) -- UI/UX 设计参考
 
 ## 联系方式
 

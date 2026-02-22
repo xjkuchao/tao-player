@@ -1,0 +1,63 @@
+{
+    "app": {
+        "name": "Tao Player"
+    },
+    "topBar": {
+        "noFile": "未打开文件"
+    },
+    "controls": {
+        "playPause": "播放/暂停",
+        "previous": "上一个",
+        "next": "下一个",
+        "fullscreen": "全屏",
+        "settings": "设置",
+        "alwaysOnTop": "置顶"
+    },
+    "playlist": {
+        "title": "播放列表",
+        "addFile": "添加文件"
+    },
+    "commandPalette": {
+        "title": "指令面板",
+        "placeholder": "输入指令...",
+        "noResults": "未找到匹配的指令",
+        "openFile": "打开文件",
+        "openUrl": "打开链接",
+        "playPause": "播放/暂停",
+        "fullscreen": "全屏",
+        "speed": "播放速度",
+        "subtitle": "字幕切换",
+        "alwaysOnTop": "窗口置顶",
+        "loopMode": "循环模式",
+        "playlist": "播放列表"
+    },
+    "contextMenu": {
+        "openFile": "打开文件...",
+        "openUrl": "打开链接...",
+        "playPause": "播放/暂停",
+        "previous": "上一个",
+        "next": "下一个",
+        "subtitle": "字幕",
+        "loadSubtitle": "加载字幕文件...",
+        "noSubtitle": "无字幕",
+        "audioTrack": "音轨",
+        "defaultTrack": "默认音轨",
+        "video": "视频",
+        "screenshot": "截图",
+        "aspectRatio": "比例",
+        "aspectAuto": "自适应",
+        "speed": "播放速度",
+        "loopMode": "循环模式",
+        "loopSequential": "顺序播放",
+        "loopSingle": "单曲循环",
+        "loopList": "列表循环",
+        "loopShuffle": "随机播放",
+        "fullscreen": "全屏",
+        "alwaysOnTop": "置顶",
+        "settings": "设置...",
+        "about": "关于"
+    },
+    "shortcut": {
+        "space": "空格"
+    }
+}
