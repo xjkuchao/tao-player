@@ -1,6 +1,7 @@
 use super::{section_header, setting_row, setting_toggle};
 use crate::app::{Message, SettingsChange};
 use crate::config::AppConfig;
+use crate::i18n;
 use iced::widget::{column, pick_list, slider, text, text_input};
 use iced::{Element, Padding};
 
@@ -8,15 +9,23 @@ pub fn view(config: &AppConfig) -> Element<'_, Message> {
     column![
         // ─── 常规 ───
         section_header(t!("settings.general")),
-        setting_row(
-            t!("settings.general.language"),
-            pick_list(
-                vec!["zh-CN".to_string(), "en-US".to_string()],
-                Some(config.general.language.clone()),
-                |v| Message::SettingChanged(SettingsChange::Language(v)),
-            )
-            .into(),
-        ),
+        setting_row(t!("settings.general.language"), {
+            let langs = i18n::available_languages();
+            let options: Vec<String> = langs.iter().map(|l| l.name.clone()).collect();
+            let selected = langs
+                .iter()
+                .find(|l| l.code == config.general.language)
+                .map(|l| l.name.clone());
+            pick_list(options, selected, |name| {
+                let code = i18n::available_languages()
+                    .iter()
+                    .find(|l| l.name == name)
+                    .map(|l| l.code.clone())
+                    .unwrap_or(name);
+                Message::SettingChanged(SettingsChange::Language(code))
+            })
+            .into()
+        },),
         setting_row(
             t!("settings.general.theme"),
             pick_list(

@@ -24,12 +24,14 @@ tao-player/
 ├── bin/                     # 运行目录(可执行文件+配置+日志)
 │   ├── TaoPlayer            # 编译产物(不入 Git)
 │   ├── config.toml          # 运行时配置(入 Git)
+│   ├── locales/             # 外置语言文件(社区翻译, 入 Git)
+│   │   └── ko.json          # 韩语示例(外部翻译模板)
 │   └── logs/                # 日志(不入 Git)
 ├── src/                     # Rust 源码(iced 应用)
 │   ├── app.rs               # 应用主体(状态 + 消息 + 更新 + 视图)
 │   ├── main.rs              # 入口(配置加载 + 日志初始化 + i18n)
 │   ├── shortcuts.rs         # 全局快捷键映射
-│   ├── i18n.rs              # 国际化模块(rust-i18n)
+│   ├── i18n.rs              # 国际化模块(内嵌 + 外置双轨加载)
 │   ├── config/              # 配置模块(TOML 读写)
 │   ├── logging/             # 日志模块(tracing 双输出 + 翻滚压缩)
 │   ├── player/              # 播放器核心
@@ -46,9 +48,9 @@ tao-player/
 │   │   └── settings/        # 设置面板(基础 + 高级)
 │   └── shaders/
 │       └── yuv_to_rgb.wgsl  # YUV→RGB 转换着色器
-├── locales/                 # 国际化语言文件(JSON)
-│   ├── zh-CN.json
-│   └── en-US.json
+├── locales/                 # 内嵌语言源文件(编译时 include_str!)
+│   ├── en-US.json           # 英文(内嵌, fallback)
+│   └── zh-CN.json           # 简体中文(内嵌)
 ├── plans/                   # 执行计划
 └── tests/                   # Rust 集成测试
 ```
@@ -87,11 +89,14 @@ cd bin && timeout 10 ./TaoPlayer # AI 调试(带超时)
 
 ### 5.3 国际化(i18n)
 
-- 使用 `rust-i18n`(版本 3), 初始化在 `src/i18n.rs`。
-- 语言文件: `locales/{语言代码}.json`(内置 `zh-CN`、`en-US`, 默认中文)。
+- 自定义实现(`src/i18n.rs`), 不依赖 `rust-i18n` crate。采用**内嵌 + 外置双轨加载**架构。
+- **内嵌语言**(编译进二进制): `locales/en-US.json` 和 `locales/zh-CN.json`, 通过 `include_str!` 嵌入, 确保单可执行文件即可运行。
+- **外置语言**(运行时加载): `bin/locales/*.json`, 用于社区翻译的额外语言。外置语言文件必须包含三个元数据字段: `_tao_i18n`(标识符), `_locale`(语言代码), `_locale_name`(界面显示名)。若 locale 代码与内嵌语言冲突则自动跳过。
+- `bin/locales/ko.json` 为韩语翻译示例, 作为外部翻译模板。
 - **所有界面文本必须用 `t!()` 宏引用翻译 key, 禁止硬编码。**
-- key 用点分命名空间(如 `contextMenu.openFile`)。新增文本须同时更新所有语言文件。
-- 添加新语言: 新建语言文件 + 在 `src/i18n.rs` 注册。
+- key 用点分命名空间(如 `contextMenu.openFile`)。**新增文本须同时更新三个文件: `locales/en-US.json`、`locales/zh-CN.json`、`bin/locales/ko.json`。**
+- 缺失翻译自动 fallback 到 `en-US` 对应值。
+- 运行时可通过右键菜单或设置面板切换语言, 切换后立即保存配置。
 - 技术性标识(快捷键、倍速、比例)无需翻译。
 
 ## 6. Rust 编码规范

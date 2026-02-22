@@ -83,7 +83,7 @@ fn action_to_message(action: &str) -> Option<Message> {
         "open_url" => Some(Message::OpenUrl),
         "always_on_top" => Some(Message::ToggleAlwaysOnTop),
         "command_palette" => Some(Message::ToggleCommandPalette),
-        "settings" => Some(Message::ToggleSettings),
+        "settings" => Some(Message::OpenSettings),
         _ => None,
     }
 }

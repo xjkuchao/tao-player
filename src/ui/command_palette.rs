@@ -50,7 +50,7 @@ pub fn commands() -> Vec<PaletteCommand> {
         PaletteCommand {
             label: t!("commandPalette.settings").to_string(),
             shortcut: "Ctrl+,",
-            action: Message::ToggleSettings,
+            action: Message::OpenSettings,
         },
     ]
 }

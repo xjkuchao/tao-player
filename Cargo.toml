@@ -21,7 +21,6 @@ tracing-appender = "0.2"
 chrono = "0.4"
 flate2 = "1"
 rfd = "0.15"
-rust-i18n = "3"
 tao = { path = "../tao", default-features = false }
 cpal = "0.15"
 image = { version = "0.25.9", default-features = false, features = [

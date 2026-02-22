@@ -1,15 +1,14 @@
 {
-    "_version": 1,
-
     "app.name": "Tao Player",
 
-    "contextMenu.openFile": "\ud83d\udcc2 打开文件...",
-    "contextMenu.openUrl": "\ud83d\udd17 打开链接...",
-    "contextMenu.playPause": "\u25b6 播放/暂停",
-    "contextMenu.fullscreen": "\u26f6 全屏",
-    "contextMenu.alwaysOnTop": "\ud83d\udccc 置顶",
-    "contextMenu.settings": "\u2699 设置...",
-    "contextMenu.about": "\u2139 关于",
+    "contextMenu.openFile": "打开文件...",
+    "contextMenu.openUrl": "打开链接...",
+    "contextMenu.playPause": "播放/暂停",
+    "contextMenu.fullscreen": "全屏",
+    "contextMenu.alwaysOnTop": "置顶",
+    "contextMenu.settings": "设置...",
+    "contextMenu.about": "关于",
+    "contextMenu.language": "切换语言",
 
     "commandPalette.openFile": "打开文件",
     "commandPalette.openUrl": "打开链接",
@@ -28,6 +27,7 @@
     "settings.title": "设置",
     "settings.tabBasic": "基础设置",
     "settings.tabAdvanced": "高级设置",
+    "settings.advancedSettings": "高级设置...",
     "settings.reset": "重置",
     "settings.import": "导入...",
     "settings.export": "导出...",

@@ -18,6 +18,8 @@ pub const ACCENT: Color = Color::from_rgb(0.231, 0.510, 0.965);
 
 pub const SVG_CLOSE: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><line x1="2" y1="2" x2="10" y2="10" stroke="white" stroke-width="1.2" stroke-linecap="round"/><line x1="10" y1="2" x2="2" y2="10" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>"#;
 
+pub const SVG_CHECK: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>"#;
+
 pub fn format_time(seconds: f64) -> String {
     let total = seconds as u64;
     let h = total / 3600;

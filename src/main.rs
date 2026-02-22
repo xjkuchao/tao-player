@@ -1,13 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-#[macro_use]
-extern crate rust_i18n;
-
-i18n!("locales", fallback = "en-US");
-
-mod app;
 mod config;
+#[macro_use]
 mod i18n;
+mod app;
 mod logging;
 mod player;
 mod shortcuts;
@@ -49,7 +45,7 @@ fn main() -> iced::Result {
         "应用启动, 窗口: {}x{}, 语言: {}",
         app_config.window.width,
         app_config.window.height,
-        &*rust_i18n::locale()
+        i18n::current_locale()
     );
 
     app::run(app_config)

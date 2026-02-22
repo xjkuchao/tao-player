@@ -1,15 +1,14 @@
 {
-    "_version": 1,
-
     "app.name": "Tao Player",
 
-    "contextMenu.openFile": "\ud83d\udcc2 Open File...",
-    "contextMenu.openUrl": "\ud83d\udd17 Open URL...",
-    "contextMenu.playPause": "\u25b6 Play/Pause",
-    "contextMenu.fullscreen": "\u26f6 Fullscreen",
-    "contextMenu.alwaysOnTop": "\ud83d\udccc Always on Top",
-    "contextMenu.settings": "\u2699 Settings...",
-    "contextMenu.about": "\u2139 About",
+    "contextMenu.openFile": "Open File...",
+    "contextMenu.openUrl": "Open URL...",
+    "contextMenu.playPause": "Play/Pause",
+    "contextMenu.fullscreen": "Fullscreen",
+    "contextMenu.alwaysOnTop": "Always on Top",
+    "contextMenu.settings": "Settings...",
+    "contextMenu.about": "About",
+    "contextMenu.language": "Language",
 
     "commandPalette.openFile": "Open File",
     "commandPalette.openUrl": "Open URL",
@@ -28,6 +27,7 @@
     "settings.title": "Settings",
     "settings.tabBasic": "Basic",
     "settings.tabAdvanced": "Advanced",
+    "settings.advancedSettings": "Advanced Settings...",
     "settings.reset": "Reset",
     "settings.import": "Import...",
     "settings.export": "Export...",

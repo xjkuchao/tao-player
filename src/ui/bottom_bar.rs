@@ -77,7 +77,7 @@ pub fn view(
     let prev_btn = svg_btn(SVG_BACKWARD, 18.0, Message::SeekBackward, opacity);
     let next_btn = svg_btn(SVG_FORWARD, 18.0, Message::SeekForward, opacity);
 
-    let settings_btn = svg_btn(SVG_SETTINGS, 18.0, Message::ToggleSettings, opacity);
+    let settings_btn = svg_btn(SVG_SETTINGS, 18.0, Message::OpenSettings, opacity);
     let playlist_btn = svg_btn(SVG_PLAYLIST, 18.0, Message::TogglePlaylist, opacity);
 
     let volume_section = row![vol_btn, vol_slider]

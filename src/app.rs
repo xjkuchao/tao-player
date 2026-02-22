@@ -1,8 +1,7 @@
 use crate::config::{self, AppConfig};
 use crate::i18n;
 use crate::player::{self, DecodedFrame, PipelineCommand, PipelineHandle};
-use crate::ui::context_menu::ContextAction;
-use crate::ui::settings::SettingsTab;
+use crate::ui::context_menu::{self, ContextAction};
 use crate::{shortcuts, ui};
 use iced::event::Event;
 use iced::widget::{container, mouse_area, row, stack};
@@ -35,6 +34,7 @@ pub struct App {
     // 右键菜单
     context_menu_visible: bool,
     context_menu_position: Point,
+    context_menu_lang_submenu: bool,
 
     // 命令面板
     command_palette_visible: bool,
@@ -46,9 +46,9 @@ pub struct App {
     playlist_items: Vec<String>,
     playlist_current: Option<usize>,
 
-    // 设置面板
-    settings_visible: bool,
-    settings_tab: SettingsTab,
+    // 设置窗口(独立 OS 窗口)
+    settings_window_id: Option<window::Id>,
+    advanced_window_id: Option<window::Id>,
     settings_draft: AppConfig,
 
     // 视频管线
@@ -63,7 +63,6 @@ pub struct App {
 #[derive(Debug, Clone)]
 pub enum Message {
     // 窗口控制
-    WindowOpened(window::Id),
     Minimize,
     ToggleMaximize,
     CloseWindow,
@@ -88,13 +87,14 @@ pub enum Message {
     // UI 事件
     AutoHideTick,
     ControlsFadeTick,
-    CursorMoved(Point),
-    TryResizeDrag,
+    CursorMoved(window::Id, Point),
+    TryResizeDrag(window::Id),
 
     // 右键菜单
-    ShowContextMenu,
+    ShowContextMenu(window::Id),
     HideContextMenu,
     ContextMenuAction(ContextAction),
+    ContextMenuShowLangSubmenu,
 
     // 命令面板
     ToggleCommandPalette,
@@ -107,15 +107,18 @@ pub enum Message {
     TogglePlaylist,
     SelectPlaylistItem(usize),
 
-    // 设置
-    ToggleSettings,
-    HideSettings,
-    SettingsTabChanged(SettingsTab),
+    // 设置(独立窗口)
+    OpenSettings,
+    SwitchToAdvancedSettings,
     SettingChanged(SettingsChange),
     SaveSettings,
     ResetSettings,
     ImportConfig,
     ExportConfig,
+
+    // 窗口生命周期
+    WindowCloseRequested(window::Id),
+    WindowClosed(window::Id),
 
     // 视频管线
     FileLoaded(String),
@@ -123,8 +126,8 @@ pub enum Message {
 
     // 窗口状态
     RestoreMaximized,
-    WindowResized(Size),
-    WindowMoved(Point),
+    WindowResized(window::Id, Size),
+    WindowMoved(window::Id, Point),
 
     // 键盘事件
     KeyPressed(keyboard::Key, keyboard::Modifiers),
@@ -190,22 +193,23 @@ pub fn run(config: AppConfig) -> iced::Result {
         )),
         position,
         icon,
+        exit_on_close_request: false,
         ..Default::default()
     };
 
-    iced::application(
+    iced::daemon(
         move || {
             let volume = config.playback.default_volume as f32 / 100.0;
             let maximized = config.window.maximized;
-            let init_task = if maximized {
-                Task::done(Message::RestoreMaximized)
-            } else {
-                Task::none()
-            };
+            let (main_id, open_task) = window::open(window_settings.clone());
+            let mut tasks = vec![open_task.discard()];
+            if maximized {
+                tasks.push(Task::done(Message::RestoreMaximized));
+            }
             (
                 App {
                     config: config.clone(),
-                    window_id: None,
+                    window_id: Some(main_id),
                     playing: false,
                     volume,
                     muted: false,
@@ -220,29 +224,29 @@ pub fn run(config: AppConfig) -> iced::Result {
                     skip_next_resize: false,
                     context_menu_visible: false,
                     context_menu_position: Point::ORIGIN,
+                    context_menu_lang_submenu: false,
                     command_palette_visible: false,
                     command_palette_query: String::new(),
                     command_palette_selected: 0,
                     playlist_visible: false,
                     playlist_items: Vec::new(),
                     playlist_current: None,
-                    settings_visible: false,
-                    settings_tab: SettingsTab::Basic,
+                    settings_window_id: None,
+                    advanced_window_id: None,
                     settings_draft: config.clone(),
                     pipeline: None,
                     current_frame: None,
                     audio_title: String::new(),
                     audio_artist: String::new(),
                 },
-                init_task,
+                Task::batch(tasks),
             )
         },
         App::update,
         App::view,
     )
     .title(App::title)
-    .window(window_settings)
-    .theme(App::theme)
+    .theme(Theme::Dark)
     .subscription(App::subscription)
     .run()
 }
@@ -256,8 +260,14 @@ fn load_window_icon() -> Option<window::Icon> {
 }
 
 impl App {
-    fn title(&self) -> String {
-        self.config.window.title.clone()
+    fn title(&self, id: window::Id) -> String {
+        if Some(id) == self.settings_window_id {
+            t!("settings.title")
+        } else if Some(id) == self.advanced_window_id {
+            t!("settings.tabAdvanced")
+        } else {
+            self.config.window.title.clone()
+        }
     }
 
     fn window_task(&self, f: impl FnOnce(window::Id) -> Task<Message>) -> Task<Message> {
@@ -269,12 +279,6 @@ impl App {
 
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::WindowOpened(id) => {
-                if self.window_id.is_none() {
-                    self.window_id = Some(id);
-                }
-                Task::none()
-            }
             Message::Minimize => self.window_task(|id| window::minimize(id, true)),
             Message::ToggleMaximize => {
                 self.maximized = !self.maximized;
@@ -287,7 +291,7 @@ impl App {
             }
             Message::CloseWindow => {
                 self.save_window_state();
-                self.window_task(window::close)
+                iced::exit()
             }
             Message::RestoreMaximized => {
                 self.window_task(|id| window::set_mode(id, window::Mode::Fullscreen))
@@ -448,7 +452,10 @@ impl App {
                 }
                 Task::none()
             }
-            Message::WindowResized(size) => {
+            Message::WindowResized(win_id, size) => {
+                if Some(win_id) != self.window_id {
+                    return Task::none();
+                }
                 self.window_size = size;
                 if self.skip_next_resize {
                     self.skip_next_resize = false;
@@ -463,7 +470,10 @@ impl App {
                 }
                 Task::none()
             }
-            Message::WindowMoved(pos) => {
+            Message::WindowMoved(win_id, pos) => {
+                if Some(win_id) != self.window_id {
+                    return Task::none();
+                }
                 if !self.maximized {
                     self.config.window.x = Some(pos.x as f64);
                     self.config.window.y = Some(pos.y as f64);
@@ -493,13 +503,49 @@ impl App {
                 }
                 Task::none()
             }
-            Message::CursorMoved(pos) => {
+            Message::CursorMoved(win_id, pos) => {
+                if Some(win_id) != self.window_id {
+                    return Task::none();
+                }
                 self.cursor_position = pos;
                 self.mouse_idle_ticks = 0;
                 self.controls_visible = true;
+
+                if self.context_menu_visible {
+                    let geom = context_menu::compute_geometry(
+                        self.context_menu_position.x,
+                        self.context_menu_position.y,
+                        self.window_size.width,
+                        self.window_size.height,
+                    );
+
+                    let on_trigger = pos.x >= geom.menu_x
+                        && pos.x <= geom.menu_x + geom.menu_width
+                        && pos.y >= geom.lang_trigger_top
+                        && pos.y <= geom.lang_trigger_bottom;
+
+                    let on_submenu = self.context_menu_lang_submenu
+                        && pos.x >= geom.submenu_x
+                        && pos.x <= geom.submenu_x + geom.submenu_width
+                        && pos.y >= geom.submenu_y
+                        && pos.y <= geom.submenu_y + geom.submenu_height;
+
+                    // 在触发项与子菜单之间的过渡区域也保持子菜单可见
+                    let in_gap = self.context_menu_lang_submenu
+                        && pos.y >= geom.lang_trigger_top
+                        && pos.y <= geom.lang_trigger_bottom
+                        && pos.x >= geom.menu_x
+                        && pos.x <= geom.submenu_x + geom.submenu_width;
+
+                    self.context_menu_lang_submenu = on_trigger || on_submenu || in_gap;
+                }
+
                 Task::none()
             }
-            Message::TryResizeDrag => {
+            Message::TryResizeDrag(win_id) => {
+                if Some(win_id) != self.window_id {
+                    return Task::none();
+                }
                 if self.maximized {
                     return Task::none();
                 }
@@ -510,14 +556,23 @@ impl App {
             }
 
             // 右键菜单
-            Message::ShowContextMenu => {
+            Message::ShowContextMenu(win_id) => {
+                if Some(win_id) != self.window_id {
+                    return Task::none();
+                }
                 self.context_menu_visible = true;
                 self.context_menu_position = self.cursor_position;
+                self.context_menu_lang_submenu = false;
                 self.command_palette_visible = false;
                 Task::none()
             }
             Message::HideContextMenu => {
                 self.context_menu_visible = false;
+                self.context_menu_lang_submenu = false;
+                Task::none()
+            }
+            Message::ContextMenuShowLangSubmenu => {
+                self.context_menu_lang_submenu = true;
                 Task::none()
             }
             Message::ContextMenuAction(action) => {
@@ -528,8 +583,18 @@ impl App {
                     ContextAction::TogglePlay => self.update(Message::TogglePlay),
                     ContextAction::ToggleFullscreen => self.update(Message::ToggleFullscreen),
                     ContextAction::ToggleAlwaysOnTop => self.update(Message::ToggleAlwaysOnTop),
-                    ContextAction::Settings => self.update(Message::ToggleSettings),
+                    ContextAction::Settings => self.update(Message::OpenSettings),
                     ContextAction::About => Task::none(),
+                    ContextAction::ChangeLanguage(code) => {
+                        i18n::set_language(&code);
+                        self.config.general.language = code;
+                        self.settings_draft.general.language = self.config.general.language.clone();
+                        let config_path = config::resolve_config_path();
+                        if let Err(err) = config::save_config(&config_path, &self.config) {
+                            tracing::error!("保存配置失败: {err}");
+                        }
+                        Task::none()
+                    }
                 }
             }
 
@@ -595,22 +660,44 @@ impl App {
                 Task::none()
             }
 
-            // 设置面板
-            Message::ToggleSettings => {
-                self.settings_visible = !self.settings_visible;
-                if self.settings_visible {
+            // 设置窗口(独立 OS 窗口)
+            Message::OpenSettings => {
+                self.close_overlays();
+                if let Some(id) = self.settings_window_id {
+                    return window::gain_focus(id);
+                }
+                if self.advanced_window_id.is_none() {
                     self.settings_draft = self.config.clone();
                 }
-                self.close_overlays();
-                Task::none()
+                let (id, task) = window::open(window::Settings {
+                    size: Size::new(560.0, 580.0),
+                    min_size: Some(Size::new(480.0, 400.0)),
+                    position: window::Position::Centered,
+                    icon: load_window_icon(),
+                    ..Default::default()
+                });
+                self.settings_window_id = Some(id);
+                task.discard()
             }
-            Message::HideSettings => {
-                self.settings_visible = false;
-                Task::none()
-            }
-            Message::SettingsTabChanged(tab) => {
-                self.settings_tab = tab;
-                Task::none()
+            Message::SwitchToAdvancedSettings => {
+                // 关闭基本设置窗口, 打开高级设置窗口(保留同一份 draft)
+                let close_task = if let Some(id) = self.settings_window_id.take() {
+                    window::close(id)
+                } else {
+                    Task::none()
+                };
+                if let Some(id) = self.advanced_window_id {
+                    return Task::batch([close_task, window::gain_focus(id)]);
+                }
+                let (id, open_task) = window::open(window::Settings {
+                    size: Size::new(560.0, 620.0),
+                    min_size: Some(Size::new(480.0, 400.0)),
+                    position: window::Position::Centered,
+                    icon: load_window_icon(),
+                    ..Default::default()
+                });
+                self.advanced_window_id = Some(id);
+                Task::batch([close_task, open_task.discard()])
             }
             Message::SettingChanged(change) => {
                 apply_settings_change(&mut self.settings_draft, change);
@@ -618,7 +705,6 @@ impl App {
             }
             Message::SaveSettings => {
                 self.config = self.settings_draft.clone();
-                self.settings_visible = false;
                 i18n::set_language(&self.config.general.language);
                 let config_path = config::resolve_config_path();
                 if let Err(err) = config::save_config(&config_path, &self.config) {
@@ -631,7 +717,6 @@ impl App {
                 Task::none()
             }
             Message::ImportConfig => {
-                // rfd 文件对话框 (阻塞, 未来可改为异步)
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("TOML", &["toml"])
                     .pick_file()
@@ -652,6 +737,28 @@ impl App {
                     if let Err(err) = config::save_config(&path, &self.settings_draft) {
                         tracing::error!("导出配置失败: {err}");
                     }
+                }
+                Task::none()
+            }
+
+            // 窗口生命周期
+            Message::WindowCloseRequested(id) => {
+                if Some(id) == self.settings_window_id {
+                    self.settings_window_id = None;
+                    window::close(id)
+                } else if Some(id) == self.advanced_window_id {
+                    self.advanced_window_id = None;
+                    window::close(id)
+                } else {
+                    self.save_window_state();
+                    iced::exit()
+                }
+            }
+            Message::WindowClosed(id) => {
+                if Some(id) == self.settings_window_id {
+                    self.settings_window_id = None;
+                } else if Some(id) == self.advanced_window_id {
+                    self.advanced_window_id = None;
                 }
                 Task::none()
             }
@@ -691,7 +798,15 @@ impl App {
         }
     }
 
-    fn view(&self) -> Element<'_, Message> {
+    fn view(&self, id: window::Id) -> Element<'_, Message> {
+        // 设置窗口
+        if Some(id) == self.settings_window_id {
+            return ui::settings::basic_window_view(&self.settings_draft);
+        }
+        if Some(id) == self.advanced_window_id {
+            return ui::settings::advanced_window_view(&self.settings_draft);
+        }
+
         // 纯音频模式使用音频封面视图, 否则使用视频渲染视图
         let main_view: Element<'_, Message> = if self.is_audio_only() {
             ui::audio_cover::view(&self.audio_title, &self.audio_artist)
@@ -760,6 +875,7 @@ impl App {
                 self.context_menu_position.y,
                 self.window_size.width,
                 self.window_size.height,
+                self.context_menu_lang_submenu,
             ));
         }
 
@@ -768,10 +884,6 @@ impl App {
                 &self.command_palette_query,
                 self.command_palette_selected,
             ));
-        }
-
-        if self.settings_visible {
-            layers.push(ui::settings::view(&self.settings_draft, self.settings_tab));
         }
 
         let content = stack(layers).width(Fill).height(Fill);
@@ -786,41 +898,42 @@ impl App {
         content.into()
     }
 
-    fn theme(&self) -> Theme {
-        Theme::Dark
-    }
-
     fn subscription(&self) -> Subscription<Message> {
         let tick = iced::time::every(Duration::from_secs(1)).map(|_| Message::AutoHideTick);
 
-        let events = iced::event::listen_with(|event, status, _id| match &event {
+        let events = iced::event::listen_with(|event, status, win_id| match &event {
             Event::Mouse(mouse::Event::CursorMoved { position }) => {
-                Some(Message::CursorMoved(*position))
+                Some(Message::CursorMoved(win_id, *position))
             }
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Right)) => {
-                Some(Message::ShowContextMenu)
+                Some(Message::ShowContextMenu(win_id))
             }
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
                 if matches!(status, iced::event::Status::Ignored) =>
             {
-                Some(Message::TryResizeDrag)
+                Some(Message::TryResizeDrag(win_id))
             }
             Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
                 if matches!(status, iced::event::Status::Ignored) =>
             {
                 Some(Message::KeyPressed(key.clone(), *modifiers))
             }
-            Event::Window(window::Event::Resized(size)) => Some(Message::WindowResized(*size)),
-            Event::Window(window::Event::Moved(pos)) => Some(Message::WindowMoved(*pos)),
+            Event::Window(window::Event::Resized(size)) => {
+                Some(Message::WindowResized(win_id, *size))
+            }
+            Event::Window(window::Event::Moved(pos)) => Some(Message::WindowMoved(win_id, *pos)),
             Event::Window(window::Event::FileDropped(path)) => {
                 Some(Message::FileLoaded(path.to_string_lossy().to_string()))
+            }
+            Event::Window(window::Event::CloseRequested) => {
+                Some(Message::WindowCloseRequested(win_id))
             }
             _ => None,
         });
 
-        let window_open = window::open_events().map(Message::WindowOpened);
+        let window_close = window::close_events().map(Message::WindowClosed);
 
-        let mut subs = vec![tick, events, window_open];
+        let mut subs = vec![tick, events, window_close];
 
         if self.pipeline.is_some() && self.playing {
             subs.push(iced::time::every(Duration::from_millis(16)).map(|_| Message::FrameTick));
@@ -838,12 +951,12 @@ impl App {
 
     fn close_overlays(&mut self) {
         self.context_menu_visible = false;
+        self.context_menu_lang_submenu = false;
         self.command_palette_visible = false;
-        self.settings_visible = false;
     }
 
     fn has_overlay(&self) -> bool {
-        self.context_menu_visible || self.command_palette_visible || self.settings_visible
+        self.context_menu_visible || self.command_palette_visible
     }
 
     /// 检测光标是否在窗口边缘, 返回对应的 resize 方向
@@ -918,7 +1031,7 @@ impl App {
 
         self.audio_artist = find("artist")
             .or_else(|| find("album_artist"))
-            .unwrap_or_else(|| rust_i18n::t!("audio.unknownArtist").to_string());
+            .unwrap_or_else(|| t!("audio.unknownArtist"));
     }
 
     fn is_audio_only(&self) -> bool {
