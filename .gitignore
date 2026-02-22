@@ -1,9 +1,8 @@
 # Rust
 /target
 
-# bin 目录: 仅保留 config.toml
+# bin 目录
 bin/*
-!bin/config.toml
 
 # 日志与临时产物
 logs/
