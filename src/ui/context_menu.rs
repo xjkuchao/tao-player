@@ -62,8 +62,17 @@ fn menu_items() -> Vec<MenuItem> {
     ]
 }
 
-pub fn view(cursor_x: f32, cursor_y: f32) -> Element<'static, Message> {
-    let items: Vec<Element<'static, Message>> = menu_items()
+pub fn view(
+    cursor_x: f32,
+    cursor_y: f32,
+    window_width: f32,
+    window_height: f32,
+) -> Element<'static, Message> {
+    let items = menu_items();
+    let item_count = items.len() as f32;
+    let menu_height = item_count * 33.0 + 8.0;
+
+    let items: Vec<Element<'static, Message>> = items
         .into_iter()
         .map(|item| menu_item(item.label, item.shortcut, item.action))
         .collect();
@@ -82,9 +91,20 @@ pub fn view(cursor_x: f32, cursor_y: f32) -> Element<'static, Message> {
             ..Default::default()
         });
 
+    let x = if cursor_x + MENU_WIDTH > window_width {
+        (cursor_x - MENU_WIDTH).max(0.0)
+    } else {
+        cursor_x.max(0.0)
+    };
+    let y = if cursor_y + menu_height > window_height {
+        (cursor_y - menu_height).max(0.0)
+    } else {
+        cursor_y.max(0.0)
+    };
+
     let positioned = column![
-        space::Space::new().height(cursor_y.max(0.0)),
-        row![space::Space::new().width(cursor_x.max(0.0)), menu],
+        space::Space::new().height(y),
+        row![space::Space::new().width(x), menu],
     ];
 
     mouse_area(

@@ -1,12 +1,12 @@
 [window]
 title = "Tao Player"
-width = 800.0
-height = 800.0
+width = 1920.0
+height = 1080.0
 min_width = 480.0
 min_height = 480.0
 center = true
-x = 439.3333435058594
-y = 268.6666564941406
+x = 204.6666717529297
+y = 156.6666717529297
 maximized = false
 
 [logging]
@@ -47,19 +47,19 @@ font_size = 24
 color = "#ffffff"
 
 [shortcuts.bindings]
-play_pause = "Space"
-open_file = "Ctrl+O"
-volume_up = "ArrowUp"
+seek_backward = "ArrowLeft"
 fullscreen = "Enter"
 seek_forward = "ArrowRight"
-open_url = "Ctrl+U"
-volume_down = "ArrowDown"
-seek_backward = "ArrowLeft"
-previous = "PageUp"
-next = "PageDown"
-always_on_top = "Ctrl+T"
-command_palette = "Ctrl+K"
 settings = "Ctrl+,"
+volume_up = "ArrowUp"
+open_url = "Ctrl+U"
+play_pause = "Space"
+volume_down = "ArrowDown"
+command_palette = "Ctrl+K"
+open_file = "Ctrl+O"
+always_on_top = "Ctrl+T"
+next = "PageDown"
+previous = "PageUp"
 
 [advanced.decoder]
 video_decoder = "auto"

@@ -5,7 +5,7 @@ use crate::ui::context_menu::ContextAction;
 use crate::ui::settings::SettingsTab;
 use crate::{shortcuts, ui};
 use iced::event::Event;
-use iced::widget::{container, row, stack};
+use iced::widget::{container, mouse_area, row, stack};
 use iced::{keyboard, mouse, window, Element, Fill, Point, Size, Subscription, Task, Theme};
 use std::sync::Arc;
 use std::time::Duration;
@@ -23,9 +23,14 @@ pub struct App {
 
     // UI 状态
     controls_visible: bool,
+    controls_opacity: f32,
     mouse_idle_ticks: u32,
     maximized: bool,
     cursor_position: Point,
+
+    // 窗口尺寸: window_size 跟踪实际大小, config 只记录用户手动调整的大小
+    window_size: Size,
+    skip_next_resize: bool,
 
     // 右键菜单
     context_menu_visible: bool,
@@ -49,6 +54,10 @@ pub struct App {
     // 视频管线
     pipeline: Option<PipelineHandle>,
     current_frame: Option<Arc<DecodedFrame>>,
+
+    // 纯音频模式
+    audio_title: String,
+    audio_artist: String,
 }
 
 #[derive(Debug, Clone)]
@@ -78,7 +87,9 @@ pub enum Message {
 
     // UI 事件
     AutoHideTick,
+    ControlsFadeTick,
     CursorMoved(Point),
+    TryResizeDrag,
 
     // 右键菜单
     ShowContextMenu,
@@ -201,9 +212,12 @@ pub fn run(config: AppConfig) -> iced::Result {
                     current_time: 0.0,
                     duration: 0.0,
                     controls_visible: true,
+                    controls_opacity: 1.0,
                     mouse_idle_ticks: 0,
                     maximized,
                     cursor_position: Point::ORIGIN,
+                    window_size: Size::new(config.window.width as f32, config.window.height as f32),
+                    skip_next_resize: false,
                     context_menu_visible: false,
                     context_menu_position: Point::ORIGIN,
                     command_palette_visible: false,
@@ -217,6 +231,8 @@ pub fn run(config: AppConfig) -> iced::Result {
                     settings_draft: config.clone(),
                     pipeline: None,
                     current_frame: None,
+                    audio_title: String::new(),
+                    audio_artist: String::new(),
                 },
                 init_task,
             )
@@ -284,6 +300,7 @@ impl App {
                 self.playing = !self.playing;
                 if !self.playing {
                     self.controls_visible = true;
+                    self.controls_opacity = 1.0;
                 }
                 if let Some(ref handle) = self.pipeline {
                     handle.clock.set_paused(!self.playing);
@@ -340,10 +357,17 @@ impl App {
                 self.close_overlays();
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter(
-                        "Video",
+                        "Media",
                         &[
-                            "mp4", "mkv", "avi", "webm", "flv", "ts", "m4v", "mov", "wmv", "mpg",
-                            "mpeg", "ogg",
+                            // 视频容器
+                            "mp4", "m4v", "mkv", "webm", "avi", "mov", "wmv", "flv", "f4v", "mpg",
+                            "mpeg", "mpe", "m2v", "mpv", "mp2", "m2ts", "mts", "ts", "vob", "ogv",
+                            "ogm", "3gp", "3g2", "asf", "rm", "rmvb", "divx", "dv", "mxf", "gxf",
+                            "nut", "swf", // 音频格式
+                            "mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "wma", "ape",
+                            "alac", "aiff", "aif", "ac3", "dts", "eac3", "mka", "wv", "tta", "tak",
+                            "spx", "ra", "mpc", "mp2", "mp1", "amr", "awb", "caf", "snd", "au",
+                            "w64", "rf64",
                         ],
                     )
                     .add_filter("All", &["*"])
@@ -372,9 +396,38 @@ impl App {
                         self.duration = handle.info.duration;
                         self.current_time = 0.0;
                         self.playing = true;
+
+                        // 提取元数据
+                        self.extract_metadata(&handle.info.metadata, &path);
+
+                        let has_video = handle.info.has_video;
+                        let video_w = handle.info.width;
+                        let video_h = handle.info.height;
+
                         self.pipeline = Some(handle);
                         self.playlist_items.push(path);
                         self.playlist_current = Some(self.playlist_items.len() - 1);
+
+                        if !self.maximized {
+                            if has_video && video_w > 0 && video_h > 0 {
+                                let mut w =
+                                    (video_w as f32).max(self.config.window.min_width as f32);
+                                let h = (video_h as f32).max(self.config.window.min_height as f32);
+                                if self.playlist_visible {
+                                    w += ui::playlist::DRAWER_WIDTH;
+                                }
+                                self.skip_next_resize = true;
+                                return self.window_task(|id| window::resize(id, Size::new(w, h)));
+                            } else if !has_video {
+                                let mut w = 420.0_f32;
+                                let h = 420.0_f32;
+                                if self.playlist_visible {
+                                    w += ui::playlist::DRAWER_WIDTH;
+                                }
+                                self.skip_next_resize = true;
+                                return self.window_task(|id| window::resize(id, Size::new(w, h)));
+                            }
+                        }
                     }
                     Err(e) => {
                         tracing::error!("打开文件失败: {e}");
@@ -384,16 +437,28 @@ impl App {
             }
             Message::FrameTick => {
                 if let Some(ref handle) = self.pipeline {
-                    while let Ok(frame) = handle.frame_rx.try_recv() {
-                        self.current_time = frame.pts;
-                        self.current_frame = Some(Arc::new(frame));
+                    if handle.info.has_video {
+                        while let Ok(frame) = handle.frame_rx.try_recv() {
+                            self.current_time = frame.pts;
+                            self.current_frame = Some(Arc::new(frame));
+                        }
+                    } else {
+                        self.current_time = handle.clock.current_time_secs();
                     }
                 }
                 Task::none()
             }
             Message::WindowResized(size) => {
-                if !self.maximized {
-                    self.config.window.width = size.width as f64;
+                self.window_size = size;
+                if self.skip_next_resize {
+                    self.skip_next_resize = false;
+                } else if !self.maximized {
+                    let mut w = size.width as f64;
+                    if self.playlist_visible {
+                        w = (w - ui::playlist::DRAWER_WIDTH as f64)
+                            .max(self.config.window.min_width);
+                    }
+                    self.config.window.width = w;
                     self.config.window.height = size.height as f64;
                 }
                 Task::none()
@@ -415,10 +480,32 @@ impl App {
                 }
                 Task::none()
             }
+            Message::ControlsFadeTick => {
+                let target = if self.controls_visible { 1.0_f32 } else { 0.0 };
+                let diff = target - self.controls_opacity;
+                if diff.abs() < 0.01 {
+                    self.controls_opacity = target;
+                } else {
+                    // 淡入 ~200ms, 淡出 ~400ms (步长基于 20ms 间隔)
+                    let speed = if diff > 0.0 { 0.10 } else { 0.05 };
+                    self.controls_opacity += speed * diff.signum();
+                    self.controls_opacity = self.controls_opacity.clamp(0.0, 1.0);
+                }
+                Task::none()
+            }
             Message::CursorMoved(pos) => {
                 self.cursor_position = pos;
                 self.mouse_idle_ticks = 0;
                 self.controls_visible = true;
+                Task::none()
+            }
+            Message::TryResizeDrag => {
+                if self.maximized {
+                    return Task::none();
+                }
+                if let Some(dir) = self.detect_resize_direction() {
+                    return self.window_task(|id| window::drag_resize(id, dir));
+                }
                 Task::none()
             }
 
@@ -493,13 +580,14 @@ impl App {
                 if self.maximized {
                     return Task::none();
                 }
-                let cur_w = self.config.window.width as f32;
-                let cur_h = self.config.window.height as f32;
+                let cur_w = self.window_size.width;
+                let cur_h = self.window_size.height;
                 let new_w = if self.playlist_visible {
                     cur_w + drawer_w
                 } else {
                     (cur_w - drawer_w).max(self.config.window.min_width as f32)
                 };
+                self.skip_next_resize = true;
                 self.window_task(|id| window::resize(id, Size::new(new_w, cur_h)))
             }
             Message::SelectPlaylistItem(index) => {
@@ -604,34 +692,43 @@ impl App {
     }
 
     fn view(&self) -> Element<'_, Message> {
-        let video = ui::video_area::view(&self.current_frame);
-
-        // 视频区 + 控制栏叠加(控制栏仅在视频区内居中)
-        let mut video_layers: Vec<Element<'_, Message>> =
-            vec![container(video).width(Fill).height(Fill).into()];
-
-        // 全屏时标题栏仅在鼠标靠近顶部时显示; 窗口模式跟随 controls_visible
-        let show_top_bar = if self.maximized {
-            self.controls_visible && self.cursor_position.y < 60.0
+        // 纯音频模式使用音频封面视图, 否则使用视频渲染视图
+        let main_view: Element<'_, Message> = if self.is_audio_only() {
+            ui::audio_cover::view(&self.audio_title, &self.audio_artist)
         } else {
-            self.controls_visible
+            ui::video_area::view(&self.current_frame)
+        };
+
+        let mut video_layers: Vec<Element<'_, Message>> =
+            vec![container(main_view).width(Fill).height(Fill).into()];
+
+        // 全屏时标题栏仅在鼠标靠近顶部时显示; 窗口模式跟随 controls_opacity
+        let show_top_bar = if self.maximized {
+            self.controls_opacity > 0.0 && self.cursor_position.y < 60.0
+        } else {
+            self.controls_opacity > 0.0
         };
 
         if show_top_bar {
-            let top_layer = container(ui::top_bar::view(&self.config.window.title, self.maximized))
-                .width(Fill)
-                .height(Fill)
-                .align_y(iced::Alignment::Start);
+            let top_layer = container(ui::top_bar::view(
+                &self.config.window.title,
+                self.maximized,
+                self.controls_opacity,
+            ))
+            .width(Fill)
+            .height(Fill)
+            .align_y(iced::Alignment::Start);
             video_layers.push(top_layer.into());
         }
 
-        if self.controls_visible {
+        if self.controls_opacity > 0.0 {
             let bottom_layer = container(ui::bottom_bar::view(
                 self.playing,
                 self.current_time,
                 self.duration,
                 self.volume,
                 self.muted,
+                self.controls_opacity,
             ))
             .width(Fill)
             .height(Fill)
@@ -661,6 +758,8 @@ impl App {
             layers.push(ui::context_menu::view(
                 self.context_menu_position.x,
                 self.context_menu_position.y,
+                self.window_size.width,
+                self.window_size.height,
             ));
         }
 
@@ -675,7 +774,16 @@ impl App {
             layers.push(ui::settings::view(&self.settings_draft, self.settings_tab));
         }
 
-        stack(layers).width(Fill).height(Fill).into()
+        let content = stack(layers).width(Fill).height(Fill);
+
+        if !self.maximized {
+            if let Some(dir) = self.detect_resize_direction() {
+                let cursor = Self::direction_to_cursor(dir);
+                return mouse_area(content).interaction(cursor).into();
+            }
+        }
+
+        content.into()
     }
 
     fn theme(&self) -> Theme {
@@ -692,6 +800,11 @@ impl App {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Right)) => {
                 Some(Message::ShowContextMenu)
             }
+            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
+                if matches!(status, iced::event::Status::Ignored) =>
+            {
+                Some(Message::TryResizeDrag)
+            }
             Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
                 if matches!(status, iced::event::Status::Ignored) =>
             {
@@ -699,6 +812,9 @@ impl App {
             }
             Event::Window(window::Event::Resized(size)) => Some(Message::WindowResized(*size)),
             Event::Window(window::Event::Moved(pos)) => Some(Message::WindowMoved(*pos)),
+            Event::Window(window::Event::FileDropped(path)) => {
+                Some(Message::FileLoaded(path.to_string_lossy().to_string()))
+            }
             _ => None,
         });
 
@@ -708,6 +824,13 @@ impl App {
 
         if self.pipeline.is_some() && self.playing {
             subs.push(iced::time::every(Duration::from_millis(16)).map(|_| Message::FrameTick));
+        }
+
+        let target_opacity = if self.controls_visible { 1.0_f32 } else { 0.0 };
+        if (self.controls_opacity - target_opacity).abs() > 0.01 {
+            subs.push(
+                iced::time::every(Duration::from_millis(20)).map(|_| Message::ControlsFadeTick),
+            );
         }
 
         Subscription::batch(subs)
@@ -723,19 +846,83 @@ impl App {
         self.context_menu_visible || self.command_palette_visible || self.settings_visible
     }
 
+    /// 检测光标是否在窗口边缘, 返回对应的 resize 方向
+    fn detect_resize_direction(&self) -> Option<window::Direction> {
+        const EDGE: f32 = 6.0;
+        let x = self.cursor_position.x;
+        let y = self.cursor_position.y;
+        let w = self.window_size.width;
+        let h = self.window_size.height;
+
+        let left = x < EDGE;
+        let right = x > w - EDGE;
+        let top = y < EDGE;
+        let bottom = y > h - EDGE;
+
+        match (left, right, top, bottom) {
+            (true, _, true, _) => Some(window::Direction::NorthWest),
+            (_, true, true, _) => Some(window::Direction::NorthEast),
+            (true, _, _, true) => Some(window::Direction::SouthWest),
+            (_, true, _, true) => Some(window::Direction::SouthEast),
+            (true, _, _, _) => Some(window::Direction::West),
+            (_, true, _, _) => Some(window::Direction::East),
+            (_, _, true, _) => Some(window::Direction::North),
+            (_, _, _, true) => Some(window::Direction::South),
+            _ => None,
+        }
+    }
+
+    fn direction_to_cursor(dir: window::Direction) -> mouse::Interaction {
+        match dir {
+            window::Direction::North | window::Direction::South => {
+                mouse::Interaction::ResizingVertically
+            }
+            window::Direction::East | window::Direction::West => {
+                mouse::Interaction::ResizingHorizontally
+            }
+            window::Direction::NorthWest | window::Direction::SouthEast => {
+                mouse::Interaction::ResizingDiagonallyDown
+            }
+            window::Direction::NorthEast | window::Direction::SouthWest => {
+                mouse::Interaction::ResizingDiagonallyUp
+            }
+        }
+    }
+
     /// 保存窗口位置、大小、最大化状态到配置文件
     fn save_window_state(&self) {
         let mut cfg = self.config.clone();
         cfg.window.maximized = self.maximized;
-        // 保存时去除播放列表占用的宽度, 记录纯视频窗口尺寸
-        if self.playlist_visible && !self.maximized {
-            cfg.window.width =
-                (cfg.window.width - ui::playlist::DRAWER_WIDTH as f64).max(cfg.window.min_width);
-        }
         let config_path = config::resolve_config_path();
         if let Err(err) = config::save_config(&config_path, &cfg) {
             tracing::error!("保存窗口状态失败: {err}");
         }
+    }
+
+    /// 从元数据和文件路径提取标题/艺术家
+    fn extract_metadata(&mut self, metadata: &[(String, String)], path: &str) {
+        let find = |key: &str| {
+            metadata
+                .iter()
+                .find(|(k, _)| k.eq_ignore_ascii_case(key))
+                .map(|(_, v)| v.clone())
+        };
+
+        self.audio_title = find("title").unwrap_or_else(|| {
+            std::path::Path::new(path)
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or(path)
+                .to_string()
+        });
+
+        self.audio_artist = find("artist")
+            .or_else(|| find("album_artist"))
+            .unwrap_or_else(|| rust_i18n::t!("audio.unknownArtist").to_string());
+    }
+
+    fn is_audio_only(&self) -> bool {
+        self.pipeline.as_ref().is_some_and(|h| !h.info.has_video)
     }
 }
 

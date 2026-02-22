@@ -98,5 +98,8 @@
     "shortcuts.openUrl": "打开链接",
     "shortcuts.alwaysOnTop": "置顶",
     "shortcuts.commandPalette": "命令面板",
-    "shortcuts.settings": "设置"
+    "shortcuts.settings": "设置",
+
+    "audio.unknownArtist": "未知艺术家",
+    "audio.unknownTitle": "未知曲目"
 }

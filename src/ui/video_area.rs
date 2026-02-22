@@ -3,7 +3,7 @@ use crate::app::Message;
 use crate::player::DecodedFrame;
 use iced::wgpu;
 use iced::widget::shader::{self};
-use iced::widget::{center, svg};
+use iced::widget::svg;
 use iced::{mouse, Background, Element, Fill, Rectangle};
 use std::sync::Arc;
 
@@ -328,19 +328,28 @@ pub fn view(frame: &Option<Arc<DecodedFrame>>) -> Element<'static, Message> {
 fn placeholder() -> Element<'static, Message> {
     let logo_handle = svg::Handle::from_memory(include_bytes!("../../assets/logo_transparent.svg"));
     let logo = svg(logo_handle)
-        .width(320)
-        .height(320)
+        .width(iced::Length::Fill)
+        .height(iced::Length::Fill)
         .content_fit(iced::ContentFit::Contain);
 
-    center(
+    iced::widget::container(
         iced::widget::container(logo)
-            .width(Fill)
-            .height(Fill)
-            .center(Fill)
-            .style(|_theme| iced::widget::container::Style {
-                background: Some(Background::Color(BG_PRIMARY)),
-                ..Default::default()
-            }),
+            .max_width(320)
+            .max_height(320)
+            .center(Fill),
     )
+    .width(Fill)
+    .height(Fill)
+    .center(Fill)
+    .padding(iced::Padding {
+        top: 46.0,
+        right: 40.0,
+        bottom: 130.0,
+        left: 40.0,
+    })
+    .style(|_theme| iced::widget::container::Style {
+        background: Some(Background::Color(BG_PRIMARY)),
+        ..Default::default()
+    })
     .into()
 }

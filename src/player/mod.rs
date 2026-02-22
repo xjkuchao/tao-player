@@ -38,6 +38,8 @@ pub struct MediaInfo {
     pub height: u32,
     pub has_video: bool,
     pub has_audio: bool,
+    /// 容器元数据 (title, artist, album 等)
+    pub metadata: Vec<(String, String)>,
 }
 
 /// 解码管线句柄

@@ -1,6 +1,6 @@
-use super::{BG_SURFACE, TEXT_PRIMARY, TEXT_SECONDARY};
+use super::{BG_SURFACE, SVG_CLOSE, TEXT_PRIMARY, TEXT_SECONDARY};
 use crate::app::Message;
-use iced::widget::{button, column, container, row, scrollable, space, text};
+use iced::widget::{button, column, container, row, scrollable, space, svg, text};
 use iced::{Background, Border, Color, Element, Fill, Padding};
 
 pub const DRAWER_WIDTH: f32 = 280.0;
@@ -11,24 +11,7 @@ pub fn view(items: &[String], current_index: Option<usize>) -> Element<'_, Messa
             .size(15)
             .color(TEXT_PRIMARY),
         space::horizontal(),
-        button(text("\u{2715}").size(14).color(TEXT_SECONDARY))
-            .on_press(Message::TogglePlaylist)
-            .padding(Padding::from([4, 8]))
-            .style(|_theme, status| button::Style {
-                background: match status {
-                    button::Status::Hovered => {
-                        Some(Background::Color(Color::from_rgba(1.0, 1.0, 1.0, 0.08)))
-                    }
-                    _ => None,
-                },
-                text_color: TEXT_SECONDARY,
-                border: Border {
-                    radius: 4.0.into(),
-                    ..Default::default()
-                },
-                shadow: Default::default(),
-                snap: true,
-            }),
+        svg_close_button(Message::TogglePlaylist),
     ]
     .align_y(iced::Alignment::Center)
     .padding(Padding::from([12, 16]));
@@ -126,6 +109,39 @@ fn playlist_item(name: &str, active: bool, index: usize) -> Element<'_, Message>
                 _ => bg,
             },
             text_color: color,
+            border: Border {
+                radius: 4.0.into(),
+                ..Default::default()
+            },
+            shadow: Default::default(),
+            snap: true,
+        })
+        .into()
+}
+
+fn svg_close_button(msg: Message) -> Element<'static, Message> {
+    let handle = svg::Handle::from_memory(SVG_CLOSE);
+    let icon = svg(handle)
+        .width(10)
+        .height(10)
+        .content_fit(iced::ContentFit::Contain)
+        .style(|_theme, _status| svg::Style {
+            color: Some(TEXT_SECONDARY),
+        });
+
+    button(container(icon).center(28))
+        .on_press(msg)
+        .padding(0)
+        .width(28)
+        .height(28)
+        .style(|_theme, status| button::Style {
+            background: match status {
+                button::Status::Hovered => {
+                    Some(Background::Color(Color::from_rgba(1.0, 1.0, 1.0, 0.08)))
+                }
+                _ => None,
+            },
+            text_color: Color::TRANSPARENT,
             border: Border {
                 radius: 4.0.into(),
                 ..Default::default()

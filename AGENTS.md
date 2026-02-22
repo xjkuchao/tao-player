@@ -83,6 +83,7 @@ cd bin && timeout 10 ./TaoPlayer # AI 调试(带超时)
 - 控制栏: 底部浮动, 静止 3 秒自动隐藏。
 - 默认暗色主题, Command Palette(Ctrl+K)。
 - 视频渲染: 自定义 `iced::widget::shader` + WGSL 着色器(YUV420p→RGB)。
+- **图标规范(强制)**: 所有 UI 图标统一使用内联 SVG(`&[u8]` 常量 + `iced::widget::svg`), 禁止使用 Unicode 字符(如 `\u{2715}`, `\u{25A1}` 等)作为图标。SVG 风格要求: 白色描边/填充、圆角线帽(`stroke-linecap="round"`)、viewBox `0 0 12 12` 或 `0 0 24 24`。公共图标(如关闭按钮)定义在 `src/ui/mod.rs` 中复用。
 
 ### 5.3 国际化(i18n)
 

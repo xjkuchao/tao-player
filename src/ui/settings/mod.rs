@@ -1,10 +1,12 @@
 pub mod advanced;
 pub mod basic;
 
-use super::{TEXT_PRIMARY, TEXT_SECONDARY};
+use super::{SVG_CLOSE, TEXT_PRIMARY, TEXT_SECONDARY};
 use crate::app::Message;
 use crate::config::AppConfig;
-use iced::widget::{button, column, container, mouse_area, row, scrollable, space, text, toggler};
+use iced::widget::{
+    button, column, container, mouse_area, row, scrollable, space, svg, text, toggler,
+};
 use iced::{Background, Border, Color, Element, Fill, Padding};
 
 const PANEL_WIDTH: f32 = 560.0;
@@ -21,24 +23,7 @@ pub fn view<'a>(draft: &'a AppConfig, tab: SettingsTab) -> Element<'a, Message> 
             .size(18)
             .color(TEXT_PRIMARY),
         space::horizontal(),
-        button(text("\u{2715}").size(14).color(TEXT_SECONDARY))
-            .on_press(Message::HideSettings)
-            .padding(Padding::from([4, 8]))
-            .style(|_theme, status| button::Style {
-                background: match status {
-                    button::Status::Hovered => {
-                        Some(Background::Color(Color::from_rgba(1.0, 1.0, 1.0, 0.08)))
-                    }
-                    _ => None,
-                },
-                text_color: TEXT_SECONDARY,
-                border: Border {
-                    radius: 4.0.into(),
-                    ..Default::default()
-                },
-                shadow: Default::default(),
-                snap: true,
-            }),
+        svg_close_button(Message::HideSettings),
     ]
     .align_y(iced::Alignment::Center)
     .padding(Padding::from([16, 20]));
@@ -228,4 +213,37 @@ pub fn setting_toggle<'a>(
         label.to_string(),
         toggler(value).on_toggle(on_toggle).size(18).into(),
     )
+}
+
+fn svg_close_button(msg: Message) -> Element<'static, Message> {
+    let handle = svg::Handle::from_memory(SVG_CLOSE);
+    let icon = svg(handle)
+        .width(10)
+        .height(10)
+        .content_fit(iced::ContentFit::Contain)
+        .style(|_theme, _status| svg::Style {
+            color: Some(TEXT_SECONDARY),
+        });
+
+    button(container(icon).center(28))
+        .on_press(msg)
+        .padding(0)
+        .width(28)
+        .height(28)
+        .style(|_theme, status| button::Style {
+            background: match status {
+                button::Status::Hovered => {
+                    Some(Background::Color(Color::from_rgba(1.0, 1.0, 1.0, 0.08)))
+                }
+                _ => None,
+            },
+            text_color: Color::TRANSPARENT,
+            border: Border {
+                radius: 4.0.into(),
+                ..Default::default()
+            },
+            shadow: Default::default(),
+            snap: true,
+        })
+        .into()
 }

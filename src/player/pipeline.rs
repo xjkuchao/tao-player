@@ -92,6 +92,7 @@ pub fn open(path: &Path) -> Result<PipelineHandle, String> {
         .unwrap_or((44100, 2));
 
     let duration = demuxer.duration().unwrap_or(0.0);
+    let metadata = demuxer.metadata().to_vec();
 
     let info = MediaInfo {
         duration,
@@ -99,6 +100,7 @@ pub fn open(path: &Path) -> Result<PipelineHandle, String> {
         height,
         has_video: video_stream.is_some(),
         has_audio: audio_stream.is_some(),
+        metadata,
     };
 
     // 创建时钟

@@ -98,5 +98,8 @@
     "shortcuts.openUrl": "Open URL",
     "shortcuts.alwaysOnTop": "Always on Top",
     "shortcuts.commandPalette": "Command Palette",
-    "shortcuts.settings": "Settings"
+    "shortcuts.settings": "Settings",
+
+    "audio.unknownArtist": "Unknown Artist",
+    "audio.unknownTitle": "Unknown Track"
 }

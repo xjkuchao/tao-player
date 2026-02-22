@@ -33,6 +33,7 @@ pub fn view(
     duration: f64,
     volume: f32,
     muted: bool,
+    opacity: f32,
 ) -> Element<'static, Message> {
     let progress_ratio = if duration > 0.0 {
         (current_time / duration) as f32
@@ -48,36 +49,36 @@ pub fn view(
     } else {
         SVG_VOLUME
     };
-    let vol_btn = svg_btn(vol_svg, 18.0, Message::ToggleMute);
+    let vol_btn = svg_btn(vol_svg, 18.0, Message::ToggleMute, opacity);
 
     let display_volume = if muted { 0.0 } else { volume };
     let vol_slider = slider(0.0..=1.0, display_volume, Message::SetVolume)
         .step(0.01)
         .width(70)
-        .style(|_theme, _status| slider::Style {
+        .style(move |_theme, _status| slider::Style {
             rail: slider::Rail {
                 backgrounds: (
-                    Background::Color(Color::WHITE),
-                    Background::Color(Color::from_rgba(1.0, 1.0, 1.0, 0.25)),
+                    Background::Color(Color::from_rgba(1.0, 1.0, 1.0, opacity)),
+                    Background::Color(Color::from_rgba(1.0, 1.0, 1.0, 0.25 * opacity)),
                 ),
                 width: 2.5,
                 border: Border::default(),
             },
             handle: slider::Handle {
                 shape: slider::HandleShape::Circle { radius: 5.0 },
-                background: Background::Color(Color::WHITE),
+                background: Background::Color(Color::from_rgba(1.0, 1.0, 1.0, opacity)),
                 border_width: 0.0,
                 border_color: Color::TRANSPARENT,
             },
         });
 
     let play_svg = if playing { SVG_PAUSE } else { SVG_PLAY };
-    let play_btn = svg_btn(play_svg, 24.0, Message::TogglePlay);
-    let prev_btn = svg_btn(SVG_BACKWARD, 18.0, Message::SeekBackward);
-    let next_btn = svg_btn(SVG_FORWARD, 18.0, Message::SeekForward);
+    let play_btn = svg_btn(play_svg, 24.0, Message::TogglePlay, opacity);
+    let prev_btn = svg_btn(SVG_BACKWARD, 18.0, Message::SeekBackward, opacity);
+    let next_btn = svg_btn(SVG_FORWARD, 18.0, Message::SeekForward, opacity);
 
-    let settings_btn = svg_btn(SVG_SETTINGS, 18.0, Message::ToggleSettings);
-    let playlist_btn = svg_btn(SVG_PLAYLIST, 18.0, Message::TogglePlaylist);
+    let settings_btn = svg_btn(SVG_SETTINGS, 18.0, Message::ToggleSettings, opacity);
+    let playlist_btn = svg_btn(SVG_PLAYLIST, 18.0, Message::TogglePlaylist, opacity);
 
     let volume_section = row![vol_btn, vol_slider]
         .spacing(2)
@@ -104,19 +105,20 @@ pub fn view(
     // ── 进度行: 时间 | 进度条 | 时长 ──
     let time_current = text(format_time(current_time))
         .size(11)
-        .color(Color::from_rgba(1.0, 1.0, 1.0, 0.8));
-    let time_duration = text(format_time(duration))
-        .size(11)
-        .color(Color::from_rgba(1.0, 1.0, 1.0, 0.8));
+        .color(Color::from_rgba(1.0, 1.0, 1.0, 0.8 * opacity));
+    let time_duration =
+        text(format_time(duration))
+            .size(11)
+            .color(Color::from_rgba(1.0, 1.0, 1.0, 0.8 * opacity));
 
     let progress = slider(0.0..=1.0, progress_ratio, Message::SeekTo)
         .step(0.001)
         .width(Fill)
-        .style(|_theme, _status| slider::Style {
+        .style(move |_theme, _status| slider::Style {
             rail: slider::Rail {
                 backgrounds: (
-                    Background::Color(Color::WHITE),
-                    Background::Color(Color::from_rgba(1.0, 1.0, 1.0, 0.2)),
+                    Background::Color(Color::from_rgba(1.0, 1.0, 1.0, opacity)),
+                    Background::Color(Color::from_rgba(1.0, 1.0, 1.0, 0.2 * opacity)),
                 ),
                 width: 2.5,
                 border: Border::default(),
@@ -126,7 +128,7 @@ pub fn view(
                     width: 3,
                     border_radius: 1.5.into(),
                 },
-                background: Background::Color(Color::WHITE),
+                background: Background::Color(Color::from_rgba(1.0, 1.0, 1.0, opacity)),
                 border_width: 0.0,
                 border_color: Color::TRANSPARENT,
             },
@@ -141,10 +143,11 @@ pub fn view(
         .spacing(6)
         .padding(Padding::from([10, 16]));
 
+    let bar_bg = fade_color(BAR_BG, opacity);
     let bar_panel = container(bar_content)
         .max_width(BAR_MAX_WIDTH)
-        .style(|_theme| container::Style {
-            background: Some(Background::Color(BAR_BG)),
+        .style(move |_theme| container::Style {
+            background: Some(Background::Color(bar_bg)),
             border: Border {
                 radius: BAR_RADIUS.into(),
                 ..Default::default()
@@ -164,21 +167,36 @@ pub fn view(
         .into()
 }
 
-fn svg_btn(svg_data: &'static [u8], size: f32, msg: Message) -> Element<'static, Message> {
+fn fade_color(c: Color, opacity: f32) -> Color {
+    Color {
+        a: c.a * opacity,
+        ..c
+    }
+}
+
+fn svg_btn(
+    svg_data: &'static [u8],
+    size: f32,
+    msg: Message,
+    opacity: f32,
+) -> Element<'static, Message> {
     let handle = svg::Handle::from_memory(svg_data);
     let icon = svg(handle)
         .width(size)
         .height(size)
-        .content_fit(iced::ContentFit::Contain);
+        .content_fit(iced::ContentFit::Contain)
+        .style(move |_theme, _status| svg::Style {
+            color: Some(Color::from_rgba(1.0, 1.0, 1.0, opacity)),
+        });
 
     let pad = ((size * 1.5 - size) / 2.0).max(2.0);
 
     button(container(icon).center(size + pad * 2.0))
         .on_press(msg)
         .padding(0)
-        .style(|_theme, _status| button::Style {
+        .style(move |_theme, _status| button::Style {
             background: None,
-            text_color: Color::WHITE,
+            text_color: Color::from_rgba(1.0, 1.0, 1.0, opacity),
             border: Border::default(),
             shadow: Default::default(),
             snap: true,

@@ -1,3 +1,4 @@
+pub mod audio_cover;
 pub mod bottom_bar;
 pub mod command_palette;
 pub mod context_menu;
@@ -14,6 +15,8 @@ pub const TEXT_PRIMARY: Color = Color::from_rgb(0.894, 0.894, 0.906);
 pub const TEXT_SECONDARY: Color = Color::from_rgb(0.631, 0.631, 0.667);
 #[allow(dead_code)]
 pub const ACCENT: Color = Color::from_rgb(0.231, 0.510, 0.965);
+
+pub const SVG_CLOSE: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><line x1="2" y1="2" x2="10" y2="10" stroke="white" stroke-width="1.2" stroke-linecap="round"/><line x1="10" y1="2" x2="2" y2="10" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>"#;
 
 pub fn format_time(seconds: f64) -> String {
     let total = seconds as u64;
