@@ -1,0 +1,102 @@
+{
+    "_version": 1,
+
+    "app.name": "Tao Player",
+
+    "contextMenu.openFile": "\ud83d\udcc2 Open File...",
+    "contextMenu.openUrl": "\ud83d\udd17 Open URL...",
+    "contextMenu.playPause": "\u25b6 Play/Pause",
+    "contextMenu.fullscreen": "\u26f6 Fullscreen",
+    "contextMenu.alwaysOnTop": "\ud83d\udccc Always on Top",
+    "contextMenu.settings": "\u2699 Settings...",
+    "contextMenu.about": "\u2139 About",
+
+    "commandPalette.openFile": "Open File",
+    "commandPalette.openUrl": "Open URL",
+    "commandPalette.playPause": "Play/Pause",
+    "commandPalette.fullscreen": "Fullscreen",
+    "commandPalette.alwaysOnTop": "Always on Top",
+    "commandPalette.playlist": "Playlist",
+    "commandPalette.settings": "Settings",
+    "commandPalette.placeholder": "Type a command...",
+    "commandPalette.noMatch": "No matching commands found",
+
+    "playlist.title": "Playlist",
+    "playlist.empty": "Playlist is empty",
+    "playlist.addFile": "+ Add File",
+
+    "settings.title": "Settings",
+    "settings.tabBasic": "Basic",
+    "settings.tabAdvanced": "Advanced",
+    "settings.reset": "Reset",
+    "settings.import": "Import...",
+    "settings.export": "Export...",
+    "settings.save": "Save",
+
+    "settings.general": "General",
+    "settings.general.language": "Language",
+    "settings.general.theme": "Theme",
+    "settings.general.checkUpdates": "Auto Check Updates",
+
+    "settings.playback": "Playback",
+    "settings.playback.defaultVolume": "Default Volume",
+    "settings.playback.autoPlay": "Auto Play",
+    "settings.playback.resumePosition": "Resume Last Position",
+    "settings.playback.loopMode": "Loop Mode",
+
+    "settings.video": "Video",
+    "settings.video.hwAccel": "Hardware Acceleration",
+    "settings.video.aspectRatio": "Default Aspect Ratio",
+
+    "settings.audio": "Audio",
+    "settings.audio.normalize": "Audio Normalization",
+    "settings.audio.volumeBoost": "Volume Boost",
+
+    "settings.subtitle": "Subtitle",
+    "settings.subtitle.autoLoad": "Auto Load Subtitles",
+    "settings.subtitle.encoding": "Default Encoding",
+    "settings.subtitle.fontSize": "Font Size",
+
+    "settings.shortcuts": "Shortcuts",
+
+    "settings.advanced.decoder": "Decoder",
+    "settings.advanced.decoder.video": "Video Decoder",
+    "settings.advanced.decoder.audio": "Audio Decoder",
+    "settings.advanced.decoder.hwStrategy": "HW Acceleration Strategy",
+    "settings.advanced.decoder.allowFrameDrop": "Allow Frame Drop",
+
+    "settings.advanced.filter": "Filter",
+    "settings.advanced.filter.deinterlace": "Deinterlace",
+    "settings.advanced.filter.sharpen": "Sharpen",
+    "settings.advanced.filter.denoise": "Denoise",
+
+    "settings.advanced.render": "Render",
+    "settings.advanced.render.backend": "Render Backend",
+    "settings.advanced.render.colorSpace": "Color Space",
+
+    "settings.advanced.network": "Network",
+    "settings.advanced.network.bufferSize": "Buffer Size (KB)",
+    "settings.advanced.network.timeout": "Timeout (Seconds)",
+
+    "settings.advanced.cache": "Cache",
+    "settings.advanced.cache.memoryLimit": "Memory Limit (MB)",
+
+    "settings.advanced.performance": "Performance",
+    "settings.advanced.performance.decodeThreads": "Decode Threads",
+    "settings.advanced.performance.auto": "Auto",
+    "settings.advanced.performance.preloadFrames": "Preload Frames",
+
+    "shortcuts.playPause": "Play/Pause",
+    "shortcuts.seekBackward": "Seek Backward",
+    "shortcuts.seekForward": "Seek Forward",
+    "shortcuts.volumeUp": "Volume Up",
+    "shortcuts.volumeDown": "Volume Down",
+    "shortcuts.previous": "Previous",
+    "shortcuts.next": "Next",
+    "shortcuts.fullscreen": "Fullscreen",
+    "shortcuts.openFile": "Open File",
+    "shortcuts.openUrl": "Open URL",
+    "shortcuts.alwaysOnTop": "Always on Top",
+    "shortcuts.commandPalette": "Command Palette",
+    "shortcuts.settings": "Settings"
+}

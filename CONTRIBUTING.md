@@ -10,7 +10,7 @@ Thank you for your interest in contributing to Tao Player!
 2.  **Clone your fork** locally.
 3.  **Create a branch** for your changes.
 4.  **Make your changes** and commit them.
-    - Please follow the coding style (Rustfmt for Rust, ESLint/Prettier for TypeScript).
+    - Please follow the coding style (Rustfmt for Rust).
     - Add tests for new features or bug fixes.
 5.  **Push your branch** to your fork.
 6.  **Open a Pull Request** (PR) against the `main` branch of the original repository.
@@ -20,13 +20,10 @@ Thank you for your interest in contributing to Tao Player!
 Before submitting a PR, please ensure:
 
 ```bash
-# Rust
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace --all-targets --no-fail-fast
-
-# Frontend
-bun run build
+cargo clippy --all-targets --all-features -- -D warnings
+cargo check --all-targets --all-features
+cargo test --all-targets --all-features --no-fail-fast
 ```
 
 ## Reporting Issues

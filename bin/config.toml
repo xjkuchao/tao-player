@@ -1,17 +1,95 @@
-# Tao Player 配置文件
-
 [window]
 title = "Tao Player"
-width = 1280
-height = 720
-min_width = 640
-min_height = 480
+width = 800.0
+height = 800.0
+min_width = 480.0
+min_height = 480.0
 center = true
+x = 84.0
+y = 326.6666564941406
+maximized = false
 
 [logging]
 level = "info"
-directory = "logs"
+directory = 'D:\Sources\rust\tao-player\bin\logs'
 file_prefix = "tao-player"
 retention_days = 30
 compress_history = true
 cleanup_interval_seconds = 3600
+
+[general]
+language = "zh-CN"
+theme = "dark"
+check_updates = true
+
+[playback]
+default_volume = 80
+auto_play = false
+resume_position = true
+loop_mode = "sequential"
+default_speed = 1.0
+
+[video]
+hw_accel = true
+aspect_ratio = "auto"
+screenshot_path = "screenshots"
+
+[audio]
+output_device = "default"
+normalize = false
+volume_boost = 100
+
+[subtitle]
+auto_load = true
+encoding = "auto"
+font = "default"
+font_size = 24
+color = "#ffffff"
+
+[shortcuts.bindings]
+always_on_top = "Ctrl+T"
+play_pause = "Space"
+seek_forward = "ArrowRight"
+seek_backward = "ArrowLeft"
+open_url = "Ctrl+U"
+volume_up = "ArrowUp"
+previous = "PageUp"
+open_file = "Ctrl+O"
+command_palette = "Ctrl+K"
+volume_down = "ArrowDown"
+next = "PageDown"
+settings = "Ctrl+,"
+fullscreen = "Enter"
+
+[advanced.decoder]
+video_decoder = "auto"
+audio_decoder = "auto"
+hw_strategy = "prefer-hw"
+allow_frame_drop = true
+
+[advanced.filter]
+deinterlace = "auto"
+sharpen = 0.0
+denoise = 0.0
+
+[advanced.render]
+backend = "auto"
+color_space = "auto"
+scale_algorithm = "auto"
+
+[advanced.network]
+buffer_size_kb = 4096
+timeout_seconds = 30
+proxy = ""
+user_agent = "TaoPlayer/0.1"
+
+[advanced.cache]
+memory_limit_mb = 256
+disk_cache_path = ""
+disk_cache_limit_mb = 1024
+
+[advanced.performance]
+decode_threads = 0
+gpu_selection = "auto"
+frame_drop_policy = "auto"
+preload_frames = 8

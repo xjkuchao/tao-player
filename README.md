@@ -2,7 +2,7 @@
 
 # Tao Player
 
-**A cross-platform, high-performance multimedia player built with Rust and Tauri.**
+**A cross-platform, high-performance multimedia player built entirely in Rust.**
 
 [English](README.md) | [中文 (Chinese)](README_CN.md)
 
@@ -12,38 +12,41 @@
 
 ## About
 
-Tao Player is a modern, cross-platform multimedia player focused on broad video format compatibility and efficient playback performance. It is built entirely with Rust (backend) and React + TypeScript (frontend), powered by the [Tauri](https://v2.tauri.app/) framework.
+Tao Player is a modern, cross-platform multimedia player focused on broad video format compatibility and efficient playback performance. It is built entirely in Rust, using the [iced](https://iced.rs/) GUI framework for its interface and [wgpu](https://wgpu.rs/) for hardware-accelerated video rendering.
 
 The multimedia decoding engine is provided by the [Tao](../tao) project — a pure Rust multimedia framework with codec capabilities on par with FFmpeg. Tao Player focuses on the application layer: playback control, user interface, window management, configuration, and user experience.
 
 ## Design Goals
 
 - **Format Compatibility**: Codec capabilities targeting FFmpeg/PotPlayer level support for mainstream and niche media formats.
-- **High Performance**: Leveraging Rust's zero-cost abstractions and Tauri's lightweight architecture for low resource usage and smooth playback.
+- **High Performance**: Leveraging Rust's zero-cost abstractions for low resource usage and smooth playback. Video rendered via custom wgpu shader (YUV→RGB).
 - **Cross-Platform**: Consistent experience on Windows, macOS, and Linux.
-- **Modern UI**: Immersive interface with frosted-glass controls, auto-hide behavior, and dark theme, inspired by IINA's design language.
-- **Configurable**: TOML-based configuration for window, logging, and playback settings.
-- **Internationalization**: Built-in Chinese/English support, extensible to more languages.
+- **Modern UI**: Immersive frameless interface with auto-hide controls, dark theme, and command palette, inspired by IINA's design language.
+- **Configurable**: TOML-based configuration for window, logging, playback, and advanced settings.
+- **Internationalization**: Built-in Chinese/English support via `rust-i18n`, extensible to more languages.
 
 ## Tech Stack
 
 | Layer                | Technology                                   |
 | -------------------- | -------------------------------------------- |
-| Backend              | Rust + Tauri v2                              |
-| Frontend             | React + TypeScript + Vite                    |
+| Application          | Rust (single binary)                         |
+| GUI Framework        | iced 0.14 (wgpu backend)                     |
+| Video Rendering      | Custom wgpu shader (YUV420p→RGB)             |
+| Audio Output         | cpal                                         |
 | Multimedia Engine    | [Tao](../tao) (pure Rust)                    |
-| Styling              | Tailwind CSS v4                              |
-| State Management     | Zustand                                      |
-| Internationalization | react-i18next                                |
-| Package Manager      | bun                                          |
+| Internationalization | rust-i18n                                    |
 | Configuration        | TOML                                         |
 | Logging              | tracing (custom dual-output: console + file) |
 
 ## Features
 
-- Immersive frameless playback interface with floating frosted-glass controls
+- Immersive frameless playback interface with floating controls
+- Custom wgpu shader for GPU-accelerated YUV→RGB video rendering
+- Audio output with A/V synchronization via MediaClock
 - Command Palette (Ctrl+K) for quick actions
+- Right-click context menu
 - Slide-in playlist drawer
+- Settings panel with basic and advanced configuration
 - Window state persistence (remembers position, size, maximized state)
 - TOML-based application configuration
 - Structured logging with daily rotation, compression, and retention
@@ -55,15 +58,10 @@ The multimedia decoding engine is provided by the [Tao](../tao) project — a pu
 
 - [Python 3](https://python.org/) (build script)
 - [Rust](https://rustup.rs/) (latest stable)
-- [bun](https://bun.sh/)
-- Linux: `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, and other [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/#linux)
 
 ### Build & Run
 
 ```bash
-# Install frontend dependencies
-bun install
-
 # Build and deploy to bin/
 python scripts/build.py
 
@@ -71,30 +69,29 @@ python scripts/build.py
 cd bin && ./TaoPlayer
 ```
 
-### Development (with hot-reload)
-
-For manual frontend development with hot-reload:
+Or build directly with Cargo:
 
 ```bash
-bun run tauri dev
+cargo build --release
+# Binary at target/release/TaoPlayer
 ```
 
 ## Project Structure
 
 ```text
 tao-player/
-├── src/                # Frontend (React + TypeScript)
-│   ├── components/     # UI components
-│   ├── stores/         # Zustand state management
-│   ├── i18n/           # Internationalization language files
-│   └── hooks/          # Custom hooks
-├── src-tauri/          # Backend (Rust + Tauri)
-│   └── src/
-│       ├── config/     # Configuration module
-│       └── logging/    # Logging module
-├── bin/                # Runtime directory (binary + config + logs)
-├── scripts/            # Build scripts
-└── plans/              # Development plans
+├── src/                    # Rust source (iced application)
+│   ├── app.rs              # App state, messages, update, view
+│   ├── main.rs             # Entry point (config + logging + i18n init)
+│   ├── config/             # Configuration module (TOML)
+│   ├── logging/            # Logging module (tracing dual-output)
+│   ├── player/             # Player core (decode pipeline, audio, clock)
+│   ├── ui/                 # UI components (top_bar, bottom_bar, video, etc.)
+│   └── shaders/            # WGSL shaders
+├── locales/                # i18n language files (JSON)
+├── bin/                    # Runtime directory (binary + config + logs)
+├── scripts/                # Build scripts
+└── plans/                  # Development plans
 ```
 
 ## Contributing
@@ -104,7 +101,9 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md).
 ## Credits & Inspiration
 
 - [Tao](../tao) — Multimedia decoding engine
-- [Tauri](https://v2.tauri.app/) — Application framework
+- [iced](https://iced.rs/) — GUI framework
+- [wgpu](https://wgpu.rs/) — GPU rendering
+- [cpal](https://github.com/RustAudio/cpal) — Audio output
 - [FFmpeg](https://ffmpeg.org/) — Multimedia processing reference
 - [IINA](https://iina.io/) — UI/UX design inspiration
 

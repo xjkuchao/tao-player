@@ -8,7 +8,7 @@
 2.  将您的 Fork **克隆 (Clone)** 到本地。
 3.  为您的更改 **创建一个分支 (Branch)**。
 4.  **进行更改** 并提交。
-    - 请遵循代码风格 (Rust 使用 Rustfmt, TypeScript 使用 ESLint/Prettier)。
+    - 请遵循代码风格 (Rust 使用 Rustfmt)。
     - 为新功能或错误修复添加测试。
 5.  将您的分支 **推送到您的 Fork**。
 6.  向原仓库的 `main` 分支 **提交 Pull Request (PR)**。
@@ -18,13 +18,10 @@
 提交 PR 前, 请确保通过以下检查:
 
 ```bash
-# Rust
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace --all-targets --no-fail-fast
-
-# 前端
-bun run build
+cargo clippy --all-targets --all-features -- -D warnings
+cargo check --all-targets --all-features
+cargo test --all-targets --all-features --no-fail-fast
 ```
 
 ## 报告问题

@@ -1,0 +1,102 @@
+{
+    "_version": 1,
+
+    "app.name": "Tao Player",
+
+    "contextMenu.openFile": "\ud83d\udcc2 打开文件...",
+    "contextMenu.openUrl": "\ud83d\udd17 打开链接...",
+    "contextMenu.playPause": "\u25b6 播放/暂停",
+    "contextMenu.fullscreen": "\u26f6 全屏",
+    "contextMenu.alwaysOnTop": "\ud83d\udccc 置顶",
+    "contextMenu.settings": "\u2699 设置...",
+    "contextMenu.about": "\u2139 关于",
+
+    "commandPalette.openFile": "打开文件",
+    "commandPalette.openUrl": "打开链接",
+    "commandPalette.playPause": "播放/暂停",
+    "commandPalette.fullscreen": "全屏",
+    "commandPalette.alwaysOnTop": "窗口置顶",
+    "commandPalette.playlist": "播放列表",
+    "commandPalette.settings": "设置",
+    "commandPalette.placeholder": "输入指令...",
+    "commandPalette.noMatch": "未找到匹配的指令",
+
+    "playlist.title": "播放列表",
+    "playlist.empty": "播放列表为空",
+    "playlist.addFile": "+ 添加文件",
+
+    "settings.title": "设置",
+    "settings.tabBasic": "基础设置",
+    "settings.tabAdvanced": "高级设置",
+    "settings.reset": "重置",
+    "settings.import": "导入...",
+    "settings.export": "导出...",
+    "settings.save": "保存",
+
+    "settings.general": "常规",
+    "settings.general.language": "语言",
+    "settings.general.theme": "主题",
+    "settings.general.checkUpdates": "自动检查更新",
+
+    "settings.playback": "播放",
+    "settings.playback.defaultVolume": "默认音量",
+    "settings.playback.autoPlay": "自动播放",
+    "settings.playback.resumePosition": "恢复上次播放位置",
+    "settings.playback.loopMode": "循环模式",
+
+    "settings.video": "视频",
+    "settings.video.hwAccel": "硬件加速",
+    "settings.video.aspectRatio": "默认宽高比",
+
+    "settings.audio": "音频",
+    "settings.audio.normalize": "音频归一化",
+    "settings.audio.volumeBoost": "音量增强",
+
+    "settings.subtitle": "字幕",
+    "settings.subtitle.autoLoad": "自动加载字幕",
+    "settings.subtitle.encoding": "默认编码",
+    "settings.subtitle.fontSize": "字号",
+
+    "settings.shortcuts": "快捷键",
+
+    "settings.advanced.decoder": "解码器",
+    "settings.advanced.decoder.video": "视频解码器",
+    "settings.advanced.decoder.audio": "音频解码器",
+    "settings.advanced.decoder.hwStrategy": "硬件加速策略",
+    "settings.advanced.decoder.allowFrameDrop": "允许帧丢弃",
+
+    "settings.advanced.filter": "滤镜",
+    "settings.advanced.filter.deinterlace": "去交错",
+    "settings.advanced.filter.sharpen": "锐化",
+    "settings.advanced.filter.denoise": "降噪",
+
+    "settings.advanced.render": "渲染",
+    "settings.advanced.render.backend": "渲染后端",
+    "settings.advanced.render.colorSpace": "色彩空间",
+
+    "settings.advanced.network": "网络",
+    "settings.advanced.network.bufferSize": "缓冲区大小 (KB)",
+    "settings.advanced.network.timeout": "超时 (秒)",
+
+    "settings.advanced.cache": "缓存",
+    "settings.advanced.cache.memoryLimit": "内存限制 (MB)",
+
+    "settings.advanced.performance": "性能",
+    "settings.advanced.performance.decodeThreads": "解码线程数",
+    "settings.advanced.performance.auto": "自动",
+    "settings.advanced.performance.preloadFrames": "预加载帧数",
+
+    "shortcuts.playPause": "播放/暂停",
+    "shortcuts.seekBackward": "快退",
+    "shortcuts.seekForward": "快进",
+    "shortcuts.volumeUp": "音量+",
+    "shortcuts.volumeDown": "音量-",
+    "shortcuts.previous": "上一个",
+    "shortcuts.next": "下一个",
+    "shortcuts.fullscreen": "全屏",
+    "shortcuts.openFile": "打开文件",
+    "shortcuts.openUrl": "打开链接",
+    "shortcuts.alwaysOnTop": "置顶",
+    "shortcuts.commandPalette": "命令面板",
+    "shortcuts.settings": "设置"
+}
