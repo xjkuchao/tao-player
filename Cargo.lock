@@ -4193,6 +4193,7 @@ dependencies = [
  "flate2",
  "iced",
  "image",
+ "resvg",
  "rfd",
  "serde",
  "serde_json",

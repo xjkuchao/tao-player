@@ -252,11 +252,18 @@ pub fn run(config: AppConfig) -> iced::Result {
 }
 
 fn load_window_icon() -> Option<window::Icon> {
-    let icon_bytes = include_bytes!("../assets/icon.png");
-    let img = image::load_from_memory(icon_bytes).ok()?;
-    let rgba = img.to_rgba8();
-    let (w, h) = rgba.dimensions();
-    window::icon::from_rgba(rgba.into_raw(), w, h).ok()
+    const ICON_SIZE: u32 = 256;
+    let svg_data = include_bytes!("../assets/logo.svg");
+    let tree = resvg::usvg::Tree::from_data(svg_data, &resvg::usvg::Options::default()).ok()?;
+    let mut pixmap = resvg::tiny_skia::Pixmap::new(ICON_SIZE, ICON_SIZE)?;
+    let sx = ICON_SIZE as f32 / tree.size().width();
+    let sy = ICON_SIZE as f32 / tree.size().height();
+    let scale = sx.min(sy);
+    let dx = (ICON_SIZE as f32 - tree.size().width() * scale) / 2.0;
+    let dy = (ICON_SIZE as f32 - tree.size().height() * scale) / 2.0;
+    let transform = resvg::tiny_skia::Transform::from_scale(scale, scale).post_translate(dx, dy);
+    resvg::render(&tree, transform, &mut pixmap.as_mut());
+    window::icon::from_rgba(pixmap.data().to_vec(), ICON_SIZE, ICON_SIZE).ok()
 }
 
 impl App {
