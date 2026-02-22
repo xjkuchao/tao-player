@@ -1,6 +1,7 @@
-import { AnimatePresence, motion } from "motion/react";
-import { X, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Plus, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
 import { PlaylistItem } from "./PlaylistItem";
 
 interface PlaylistDrawerProps {

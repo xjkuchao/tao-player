@@ -9,7 +9,13 @@
         "core:window:allow-toggle-maximize",
         "core:window:allow-close",
         "core:window:allow-start-dragging",
+        "core:window:allow-show",
+        "core:window:allow-is-fullscreen",
+        "core:window:allow-set-fullscreen",
+        "core:window:allow-is-always-on-top",
+        "core:window:allow-set-always-on-top",
         "opener:default",
-        "window-state:default"
+        "window-state:default",
+        "dialog:default"
     ]
 }

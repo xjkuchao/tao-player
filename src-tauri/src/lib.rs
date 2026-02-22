@@ -1,9 +1,12 @@
+mod commands;
 mod config;
 mod logging;
 
 use config::AppConfig;
 use std::path::Path;
+use std::sync::Mutex;
 use tauri::Manager;
+use tauri_plugin_window_state::StateFlags;
 
 /// 加载应用配置, 失败时回退默认值
 fn load_config() -> AppConfig {
@@ -37,9 +40,25 @@ pub fn run() {
 
     let window_config = app_config.window.clone();
 
+    let window_state_flags =
+        StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED | StateFlags::FULLSCREEN;
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(window_state_flags)
+                .build(),
+        )
+        .manage(Mutex::new(app_config))
+        .invoke_handler(tauri::generate_handler![
+            commands::settings::get_settings,
+            commands::settings::save_settings,
+            commands::settings::reset_settings,
+            commands::settings::export_config,
+            commands::settings::import_config,
+        ])
         .setup(move |app| {
             let win = app.get_webview_window("main").expect("找不到主窗口");
 
@@ -48,7 +67,6 @@ pub fn run() {
                 window_config.min_width,
                 window_config.min_height,
             )))?;
-            win.set_decorations(window_config.decorations)?;
 
             tracing::info!(
                 "应用启动完成, 窗口: {}x{}",

@@ -35,23 +35,12 @@
         "openFile": "Open File...",
         "openUrl": "Open URL...",
         "playPause": "Play/Pause",
-        "previous": "Previous",
-        "next": "Next",
         "subtitle": "Subtitle",
         "loadSubtitle": "Load Subtitle File...",
         "noSubtitle": "No Subtitle",
         "audioTrack": "Audio Track",
         "defaultTrack": "Default Track",
-        "video": "Video",
-        "screenshot": "Screenshot",
-        "aspectRatio": "Aspect Ratio",
-        "aspectAuto": "Auto",
         "speed": "Playback Speed",
-        "loopMode": "Loop Mode",
-        "loopSequential": "Sequential",
-        "loopSingle": "Repeat One",
-        "loopList": "Repeat All",
-        "loopShuffle": "Shuffle",
         "fullscreen": "Fullscreen",
         "alwaysOnTop": "Always on Top",
         "settings": "Settings...",
@@ -59,5 +48,126 @@
     },
     "shortcut": {
         "space": "Space"
+    },
+    "settings": {
+        "title": "Settings",
+        "advancedSettings": "Advanced Settings...",
+        "cancel": "Cancel",
+        "save": "Save",
+        "reset": "Reset",
+        "confirm": "OK",
+        "import": "Import...",
+        "export": "Export...",
+        "searchPlaceholder": "Search settings...",
+        "categories": {
+            "general": "General",
+            "playback": "Playback",
+            "video": "Video",
+            "audio": "Audio",
+            "subtitle": "Subtitle",
+            "shortcuts": "Shortcuts"
+        },
+        "general": {
+            "language": "Language",
+            "theme": "Theme",
+            "themeDark": "Dark",
+            "themeLight": "Light",
+            "themeSystem": "System",
+            "checkUpdates": "Check for updates"
+        },
+        "playback": {
+            "defaultVolume": "Default Volume",
+            "autoPlay": "Auto Play",
+            "resumePosition": "Resume last position",
+            "loopMode": "Loop Mode",
+            "loopSequential": "Sequential",
+            "loopSingle": "Repeat One",
+            "loopList": "Repeat All",
+            "loopShuffle": "Shuffle",
+            "defaultSpeed": "Default Speed"
+        },
+        "video": {
+            "hwAccel": "Hardware Acceleration",
+            "aspectRatio": "Default Aspect Ratio",
+            "aspectAuto": "Auto",
+            "screenshotPath": "Screenshot Path"
+        },
+        "audio": {
+            "outputDevice": "Output Device",
+            "deviceDefault": "System Default",
+            "volumeBoost": "Volume Boost",
+            "normalize": "Audio Normalization"
+        },
+        "subtitle": {
+            "autoLoad": "Auto Load Subtitles",
+            "encoding": "Default Encoding",
+            "encodingAuto": "Auto Detect",
+            "font": "Font",
+            "fontSize": "Font Size",
+            "color": "Color"
+        },
+        "shortcuts": {
+            "play_pause": "Play/Pause",
+            "seek_backward": "Seek Backward",
+            "seek_forward": "Seek Forward",
+            "volume_up": "Volume Up",
+            "volume_down": "Volume Down",
+            "previous": "Previous",
+            "next": "Next",
+            "fullscreen": "Fullscreen",
+            "open_file": "Open File",
+            "open_url": "Open URL",
+            "always_on_top": "Always on Top",
+            "command_palette": "Command Palette",
+            "settings": "Settings"
+        },
+        "advanced": {
+            "title": "Advanced Settings",
+            "categories": {
+                "decoder": "Decoder",
+                "filter": "Filter",
+                "render": "Render",
+                "network": "Network",
+                "cache": "Cache",
+                "performance": "Performance"
+            },
+            "decoder": {
+                "videoDecoder": "Video Decoder",
+                "audioDecoder": "Audio Decoder",
+                "hwStrategy": "HW Acceleration Strategy",
+                "hwPrefer": "Prefer Hardware",
+                "hwSoftware": "Software Only",
+                "hwForce": "Force Hardware",
+                "allowFrameDrop": "Allow Frame Drop"
+            },
+            "filter": {
+                "deinterlace": "Deinterlace",
+                "sharpen": "Sharpen",
+                "denoise": "Denoise"
+            },
+            "render": {
+                "backend": "Render Backend",
+                "colorSpace": "Color Space",
+                "scaleAlgorithm": "Scale Algorithm"
+            },
+            "network": {
+                "bufferSize": "Buffer Size",
+                "timeout": "Timeout",
+                "proxy": "Proxy",
+                "userAgent": "User-Agent"
+            },
+            "cache": {
+                "memoryLimit": "Memory Limit",
+                "diskCachePath": "Disk Cache Path",
+                "diskCacheLimit": "Disk Cache Limit"
+            },
+            "performance": {
+                "decodeThreads": "Decode Threads",
+                "decodeThreadsAuto": "Auto (0)",
+                "gpuSelection": "GPU Selection",
+                "frameDropPolicy": "Frame Drop Policy",
+                "preloadFrames": "Preload Frames"
+            }
+        }
     }
 }

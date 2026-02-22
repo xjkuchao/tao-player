@@ -27,17 +27,17 @@ The multimedia decoding engine is provided by the [Tao](../tao) project — a pu
 
 ## Tech Stack
 
-| Layer             | Technology                                   |
-| ----------------- | -------------------------------------------- |
-| Backend           | Rust + Tauri v2                              |
-| Frontend          | React + TypeScript + Vite                    |
-| Multimedia Engine | [Tao](../tao) (pure Rust)                    |
-| Styling           | Tailwind CSS v4                              |
-| State Management  | Zustand                                      |
-| Internationalization | react-i18next                             |
-| Package Manager   | bun                                          |
-| Configuration     | TOML                                         |
-| Logging           | tracing (custom dual-output: console + file) |
+| Layer                | Technology                                   |
+| -------------------- | -------------------------------------------- |
+| Backend              | Rust + Tauri v2                              |
+| Frontend             | React + TypeScript + Vite                    |
+| Multimedia Engine    | [Tao](../tao) (pure Rust)                    |
+| Styling              | Tailwind CSS v4                              |
+| State Management     | Zustand                                      |
+| Internationalization | react-i18next                                |
+| Package Manager      | bun                                          |
+| Configuration        | TOML                                         |
+| Logging              | tracing (custom dual-output: console + file) |
 
 ## Features
 

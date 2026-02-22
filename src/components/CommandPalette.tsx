@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
-import { AnimatePresence, motion } from "motion/react";
-import {
-    Search,
-    FolderOpen,
-    Play,
-    Maximize2,
-    Gauge,
-    Captions,
-    Pin,
-    Repeat,
-    ListVideo,
-    Link,
-} from "lucide-react";
 import { useTranslation } from "react-i18next";
+import * as Dialog from "@radix-ui/react-dialog";
+import {
+    Captions,
+    FolderOpen,
+    Gauge,
+    Link,
+    ListVideo,
+    Maximize2,
+    Pin,
+    Play,
+    Repeat,
+    Search,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
 import { useUiStore } from "../stores/uiStore";
 
 interface Command {
@@ -97,7 +98,7 @@ export function CommandPalette() {
             setOpen(v);
             if (!v) setQuery("");
         },
-        [setOpen]
+        [setOpen],
     );
 
     const handleKeyDown = useCallback(
@@ -110,7 +111,7 @@ export function CommandPalette() {
                 setSelectedIndex((i) => Math.max(i - 1, 0));
             }
         },
-        [filtered.length]
+        [filtered.length],
     );
 
     useEffect(() => {
@@ -155,10 +156,7 @@ export function CommandPalette() {
                                 onKeyDown={handleKeyDown}
                             >
                                 <div className="flex items-center gap-3 px-4 h-12 border-b border-border">
-                                    <Search
-                                        size={16}
-                                        className="text-text-muted shrink-0"
-                                    />
+                                    <Search size={16} className="text-text-muted shrink-0" />
                                     <Dialog.Title className="sr-only">
                                         {t("commandPalette.title")}
                                     </Dialog.Title>
@@ -166,13 +164,9 @@ export function CommandPalette() {
                                         className="flex-1 bg-transparent text-sm text-text-primary
                                                    placeholder:text-text-muted
                                                    outline-none"
-                                        placeholder={t(
-                                            "commandPalette.placeholder"
-                                        )}
+                                        placeholder={t("commandPalette.placeholder")}
                                         value={query}
-                                        onChange={(e) =>
-                                            setQuery(e.target.value)
-                                        }
+                                        onChange={(e) => setQuery(e.target.value)}
                                         autoFocus
                                     />
                                     <kbd
@@ -197,16 +191,12 @@ export function CommandPalette() {
                                                             rounded-md cursor-default text-sm
                                                             transition-colors
                                                             ${i === selectedIndex ? "bg-menu-hover text-white" : "text-text-primary hover:bg-bg-hover"}`}
-                                                onMouseEnter={() =>
-                                                    setSelectedIndex(i)
-                                                }
+                                                onMouseEnter={() => setSelectedIndex(i)}
                                             >
                                                 <span className="text-text-secondary shrink-0">
                                                     {cmd.icon}
                                                 </span>
-                                                <span className="flex-1">
-                                                    {t(cmd.labelKey)}
-                                                </span>
+                                                <span className="flex-1">{t(cmd.labelKey)}</span>
                                                 {cmd.shortcut && (
                                                     <span className="text-[11px] text-text-muted">
                                                         {cmd.shortcut}

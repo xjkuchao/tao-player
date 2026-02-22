@@ -1,34 +1,36 @@
-import * as CM from "@radix-ui/react-context-menu";
-import { ChevronRight, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import * as CM from "@radix-ui/react-context-menu";
+import { Check, ChevronRight } from "lucide-react";
 
-function MenuLabel({ children }: { children: React.ReactNode }) {
-    return <span className="flex-1">{children}</span>;
-}
+import { usePlayerStore } from "../stores/playerStore";
+import { useSettingsStore } from "../stores/settingsStore";
+
+const menuContentClass = `min-w-[240px] py-2 px-1.5 rounded-lg
+    bg-neutral-900/95 backdrop-blur-xl
+    border border-white/[0.08]
+    shadow-[0_8px_40px_rgba(0,0,0,0.55)]`;
+
+const menuItemClass = `flex items-center py-2 px-4 text-[13px] text-white/85
+    rounded outline-none cursor-default select-none
+    data-[highlighted]:bg-white/10 data-[highlighted]:text-white
+    transition-colors`;
 
 function Shortcut({ children }: { children: React.ReactNode }) {
-    return (
-        <span className="ml-auto pl-6 text-text-muted text-[11px]">
-            {children}
-        </span>
-    );
+    return <span className="ml-auto pl-8 text-[11px] text-white/30">{children}</span>;
 }
 
 function MenuItem({
     children,
     shortcut,
+    onClick,
 }: {
     children: React.ReactNode;
     shortcut?: string;
+    onClick?: () => void;
 }) {
     return (
-        <CM.Item
-            className="flex items-center h-8 px-3 text-sm text-text-primary
-                       rounded-md outline-none cursor-default
-                       data-[highlighted]:bg-menu-hover data-[highlighted]:text-white
-                       transition-colors"
-        >
-            <MenuLabel>{children}</MenuLabel>
+        <CM.Item className={menuItemClass} onSelect={onClick}>
+            <span className="flex-1">{children}</span>
             {shortcut && <Shortcut>{shortcut}</Shortcut>}
         </CM.Item>
     );
@@ -37,56 +39,33 @@ function MenuItem({
 function CheckItem({
     children,
     checked,
+    onCheckedChange,
 }: {
     children: React.ReactNode;
     checked: boolean;
+    onCheckedChange?: () => void;
 }) {
     return (
-        <CM.CheckboxItem
-            className="flex items-center h-8 px-3 text-sm text-text-primary
-                       rounded-md outline-none cursor-default
-                       data-[highlighted]:bg-menu-hover data-[highlighted]:text-white
-                       transition-colors"
-            checked={checked}
-        >
-            <div className="w-4 mr-1 flex items-center justify-center">
+        <CM.CheckboxItem className={menuItemClass} checked={checked} onSelect={onCheckedChange}>
+            <div className="w-4 mr-1 flex items-center justify-center shrink-0">
                 <CM.ItemIndicator>
-                    <Check size={12} />
+                    <Check size={11} strokeWidth={2.5} />
                 </CM.ItemIndicator>
             </div>
-            <MenuLabel>{children}</MenuLabel>
+            <span className="flex-1">{children}</span>
         </CM.CheckboxItem>
     );
 }
 
-function SubMenu({
-    label,
-    children,
-}: {
-    label: string;
-    children: React.ReactNode;
-}) {
+function SubMenu({ label, children }: { label: string; children: React.ReactNode }) {
     return (
         <CM.Sub>
-            <CM.SubTrigger
-                className="flex items-center h-8 px-3 text-sm text-text-primary
-                           rounded-md outline-none cursor-default
-                           data-[highlighted]:bg-menu-hover data-[highlighted]:text-white
-                           data-[state=open]:bg-menu-hover
-                           transition-colors"
-            >
-                <MenuLabel>{label}</MenuLabel>
-                <ChevronRight size={12} className="ml-auto text-text-muted" />
+            <CM.SubTrigger className={`${menuItemClass} data-[state=open]:bg-white/10`}>
+                <span className="flex-1">{label}</span>
+                <ChevronRight size={11} className="ml-auto text-white/25" />
             </CM.SubTrigger>
             <CM.Portal>
-                <CM.SubContent
-                    className="min-w-[180px] p-1.5 rounded-lg
-                               bg-menu-bg backdrop-blur-xl
-                               border border-border
-                               shadow-xl shadow-black/40
-                               animate-in fade-in slide-in-from-left-1 duration-150"
-                    sideOffset={4}
-                >
+                <CM.SubContent className={menuContentClass} sideOffset={6} alignOffset={-4}>
                     {children}
                 </CM.SubContent>
             </CM.Portal>
@@ -95,11 +74,16 @@ function SubMenu({
 }
 
 function Separator() {
-    return <CM.Separator className="h-px my-1 mx-2 bg-border" />;
+    return <CM.Separator className="h-px my-1.5 mx-2.5 bg-white/[0.12]" />;
 }
 
 export function PlayerContextMenu({ children }: { children: React.ReactNode }) {
     const { t } = useTranslation();
+    const speed = usePlayerStore((s) => s.speed);
+    const setSpeed = usePlayerStore((s) => s.setSpeed);
+    const openSettings = useSettingsStore((s) => s.openSettings);
+
+    const speeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
 
     return (
         <CM.Root>
@@ -107,84 +91,36 @@ export function PlayerContextMenu({ children }: { children: React.ReactNode }) {
                 {children}
             </CM.Trigger>
             <CM.Portal>
-                <CM.Content
-                    className="min-w-[220px] p-1.5 rounded-lg
-                               bg-menu-bg backdrop-blur-xl
-                               border border-border
-                               shadow-xl shadow-black/40
-                               animate-in fade-in zoom-in-95 duration-150"
-                >
-                    <MenuItem shortcut="Ctrl+O">
-                        {t("contextMenu.openFile")}
-                    </MenuItem>
-                    <MenuItem shortcut="Ctrl+U">
-                        {t("contextMenu.openUrl")}
-                    </MenuItem>
+                <CM.Content className={menuContentClass}>
+                    <MenuItem shortcut="Ctrl+O">{t("contextMenu.openFile")}</MenuItem>
+                    <MenuItem shortcut="Ctrl+U">{t("contextMenu.openUrl")}</MenuItem>
                     <Separator />
-                    <MenuItem shortcut={t("shortcut.space")}>
-                        {t("contextMenu.playPause")}
-                    </MenuItem>
-                    <MenuItem shortcut="PgUp">
-                        {t("contextMenu.previous")}
-                    </MenuItem>
-                    <MenuItem shortcut="PgDn">{t("contextMenu.next")}</MenuItem>
+                    <MenuItem shortcut={t("shortcut.space")}>{t("contextMenu.playPause")}</MenuItem>
                     <Separator />
                     <SubMenu label={t("contextMenu.subtitle")}>
                         <MenuItem>{t("contextMenu.loadSubtitle")}</MenuItem>
                         <Separator />
-                        <CheckItem checked={true}>
-                            {t("contextMenu.noSubtitle")}
-                        </CheckItem>
+                        <CheckItem checked={true}>{t("contextMenu.noSubtitle")}</CheckItem>
                     </SubMenu>
                     <SubMenu label={t("contextMenu.audioTrack")}>
-                        <CheckItem checked={true}>
-                            {t("contextMenu.defaultTrack")}
-                        </CheckItem>
+                        <CheckItem checked={true}>{t("contextMenu.defaultTrack")}</CheckItem>
                     </SubMenu>
-                    <SubMenu label={t("contextMenu.video")}>
-                        <MenuItem>{t("contextMenu.screenshot")}</MenuItem>
-                        <Separator />
-                        <SubMenu label={t("contextMenu.aspectRatio")}>
-                            <CheckItem checked={true}>
-                                {t("contextMenu.aspectAuto")}
-                            </CheckItem>
-                            <CheckItem checked={false}>4:3</CheckItem>
-                            <CheckItem checked={false}>16:9</CheckItem>
-                            <CheckItem checked={false}>21:9</CheckItem>
-                        </SubMenu>
-                    </SubMenu>
-                    <Separator />
                     <SubMenu label={t("contextMenu.speed")}>
-                        <CheckItem checked={false}>0.5x</CheckItem>
-                        <CheckItem checked={false}>0.75x</CheckItem>
-                        <CheckItem checked={true}>1.0x</CheckItem>
-                        <CheckItem checked={false}>1.25x</CheckItem>
-                        <CheckItem checked={false}>1.5x</CheckItem>
-                        <CheckItem checked={false}>2.0x</CheckItem>
-                    </SubMenu>
-                    <SubMenu label={t("contextMenu.loopMode")}>
-                        <CheckItem checked={true}>
-                            {t("contextMenu.loopSequential")}
-                        </CheckItem>
-                        <CheckItem checked={false}>
-                            {t("contextMenu.loopSingle")}
-                        </CheckItem>
-                        <CheckItem checked={false}>
-                            {t("contextMenu.loopList")}
-                        </CheckItem>
-                        <CheckItem checked={false}>
-                            {t("contextMenu.loopShuffle")}
-                        </CheckItem>
+                        {speeds.map((s) => (
+                            <CheckItem
+                                key={s}
+                                checked={speed === s}
+                                onCheckedChange={() => setSpeed(s)}
+                            >
+                                {s}x
+                            </CheckItem>
+                        ))}
                     </SubMenu>
                     <Separator />
-                    <MenuItem shortcut="Enter">
-                        {t("contextMenu.fullscreen")}
-                    </MenuItem>
-                    <MenuItem shortcut="Ctrl+T">
-                        {t("contextMenu.alwaysOnTop")}
-                    </MenuItem>
+                    <MenuItem shortcut="Enter">{t("contextMenu.fullscreen")}</MenuItem>
+                    <MenuItem shortcut="Ctrl+T">{t("contextMenu.alwaysOnTop")}</MenuItem>
                     <Separator />
-                    <MenuItem shortcut="Ctrl+,">
+                    <MenuItem shortcut="Ctrl+," onClick={openSettings}>
                         {t("contextMenu.settings")}
                     </MenuItem>
                     <MenuItem>{t("contextMenu.about")}</MenuItem>

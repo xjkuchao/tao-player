@@ -31,7 +31,7 @@ Tao Player 是一款现代化的跨平台多媒体播放器, 以广泛的视频�
 | ---------- | ------------------------------------- |
 | 后端       | Rust + Tauri v2                       |
 | 前端       | React + TypeScript + Vite             |
-| 多媒体引擎 | [Tao](../tao) (纯 Rust)              |
+| 多媒体引擎 | [Tao](../tao) (纯 Rust)               |
 | 样式       | Tailwind CSS v4                       |
 | 状态管理   | Zustand                               |
 | 国际化     | react-i18next                         |

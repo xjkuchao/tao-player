@@ -133,15 +133,29 @@ bun run tauri dev              # 人工热加载开发(AI 禁用)
 
 ## 13. 提交规范
 
-提交前按序执行:
+完成功能后必须按序执行以下全部检查, 全部通过后方可提交代码。
 
-1. `cargo fmt --all -- --check`
-2. `cargo clippy --workspace --all-targets --all-features -- -D warnings`
-3. `cargo check --workspace --all-targets --all-features`
-4. `cargo test --workspace --all-targets --all-features --no-fail-fast`
-5. `bun run build`
+### 前端(TypeScript) — 5 项
 
-提交信息格式: `feat/fix/refactor/style/chore/test/docs/ui: 中文描述`。仅包含本轮任务相关文件。
+1. `bun run format` — Prettier 格式化
+2. `bun run stylelint` — CSS/Tailwind 风格检查 + 修复
+3. `bun run typecheck` — TypeScript 类型检查
+4. `bun run eslint` — ESLint 代码质量检查(导入排序/未使用导入等)
+5. `bun run build` — 构建验证
+
+快捷命令: `bun run check` (合并执行 format + stylelint + typecheck + eslint)
+
+### Rust 后端 — 5 项
+
+1. `cargo fmt --all -- --check` — 格式化检查
+2. `cargo clippy --workspace --all-targets --all-features -- -D warnings` — Lint 检查
+3. `cargo check --workspace --all-targets --all-features` — 编译检查
+4. `cargo test --workspace --all-targets --all-features --no-fail-fast` — 测试
+5. 有 fix 需求时先 `cargo clippy --fix`, 再重新检查
+
+### 提交信息
+
+格式: `feat/fix/refactor/style/chore/test/docs/ui: 中文描述`。仅包含本轮任务相关文件。
 
 ## 14. 执行计划
 

@@ -1,5 +1,6 @@
-import { Volume2, VolumeX } from "lucide-react";
 import * as Slider from "@radix-ui/react-slider";
+import { Volume2, VolumeX } from "lucide-react";
+
 import { usePlayerStore } from "../stores/playerStore";
 
 export function VolumeControl() {
@@ -18,11 +19,7 @@ export function VolumeControl() {
                            transition-colors"
                 onClick={toggleMute}
             >
-                {displayVolume === 0 ? (
-                    <VolumeX size={16} />
-                ) : (
-                    <Volume2 size={16} />
-                )}
+                {displayVolume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
             </button>
             <Slider.Root
                 className="group relative flex items-center w-20 h-5

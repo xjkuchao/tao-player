@@ -20,7 +20,6 @@ export const useUiStore = create<UiState>((set) => ({
     togglePlaylist: () => set((s) => ({ playlistOpen: !s.playlistOpen })),
     setPlaylistOpen: (open) => set({ playlistOpen: open }),
     setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
-    toggleCommandPalette: () =>
-        set((s) => ({ commandPaletteOpen: !s.commandPaletteOpen })),
+    toggleCommandPalette: () => set((s) => ({ commandPaletteOpen: !s.commandPaletteOpen })),
     setControlsVisible: (visible) => set({ controlsVisible: visible }),
 }));

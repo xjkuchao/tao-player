@@ -1,0 +1,40 @@
+{
+    "extends": ["stylelint-config-standard"],
+    "rules": {
+        "import-notation": "string",
+        "custom-property-pattern": null,
+        "selector-class-pattern": null,
+        "at-rule-no-unknown": [
+            true,
+            {
+                "ignoreAtRules": [
+                    "apply",
+                    "custom-variant",
+                    "theme",
+                    "source",
+                    "utility",
+                    "variant",
+                    "plugin"
+                ]
+            }
+        ],
+        "declaration-empty-line-before": null,
+        "declaration-block-no-redundant-longhand-properties": null,
+        "alpha-value-notation": null,
+        "custom-property-empty-line-before": null,
+        "property-no-vendor-prefix": null,
+        "color-function-notation": null,
+        "length-zero-no-unit": null,
+        "selector-not-notation": null,
+        "no-descending-specificity": null,
+        "comment-empty-line-before": null,
+        "value-keyword-case": null,
+        "media-feature-range-notation": null,
+        "selector-pseudo-class-no-unknown": [
+            true,
+            {
+                "ignorePseudoClasses": ["global"]
+            }
+        ]
+    }
+}
